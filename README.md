@@ -1,0 +1,84 @@
+# Asakai Media
+
+Bilingual editorial publication and content management system for anime, manga, gaming, VTubers, and Japanese pop culture.
+
+## Current status
+
+- Phase 0 — Environment audit: completed.
+- Phase 1 — Foundation: completed and verified.
+- Phase 2 — Public website: completed and verified.
+- Phase 3 — Database and data layer: completed and verified.
+- Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD acceptance checks passed. Owner browser login/logout and remaining UI action checks are pending.
+- Phase 5 — SEO and production preparation: in progress; local backup/restore validated, HTTPS/domain and off-host backup pending.
+- Phase 6 — Resource benchmark: pending.
+
+## Stack
+
+- Next.js App Router 16.5.1
+- React 19.3.1 and TypeScript
+- Tailwind CSS 4.3.3 with the PostCSS integration
+- Lucide React icons
+- PostgreSQL 17.12 (shared HomeServer container; dedicated asakai_media database and app role)
+- Prisma ORM 7.10.1
+- Better Auth 1.7.30
+- Tiptap 3.35.2 rich-text editor
+- Zod 4.6.7 validation
+- Node.js 24 runtime in Docker
+
+## Project location
+
+/srv/asakai-media
+
+## Public routes
+
+- / redirects to /id
+- /id and /en homepages
+- /[locale]/news
+- /[locale]/anime, manga, gaming, vtuber, culture
+- /[locale]/article/[slug]
+- /[locale]/search
+- /[locale]/about
+- /[locale]/contact
+- /[locale]/privacy-policy
+- /[locale]/editorial-policy
+- /admin/login (noindex, not linked from public navigation)
+- /admin (protected Super Admin workspace)
+- /admin/articles, /admin/articles/new, /admin/articles/[id]
+- /admin/media
+
+## Content preview
+
+Five bilingual evergreen sample articles are currently stored in src/lib/content.ts. Each sample is visibly labelled as sample content and not real-world news. Published content is read from PostgreSQL; clearly labelled sample articles remain as a fallback until real posts are published. Contact and privacy pages are initial drafts and must be reviewed before public launch.
+
+## Build and checks
+
+Node.js is intentionally not installed on the HomeServer host. Run project commands through the Node 24 Docker image.
+
+The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. It is not exposed through a reverse proxy or public tunnel. The latest image includes global security headers and private no-store behavior for admin/auth responses.
+
+## Security notes
+
+- No real credentials belong in this repository.
+- .env files are ignored by Git.
+- .env.example contains placeholders only.
+- Admin login is at /admin/login and is not linked from public navigation.
+- Public sign-up is disabled; the admin workspace requires a server-validated Super Admin session.
+- The initial Super Admin account is bootstrapped; password reset uses the secure interactive terminal script.
+- PostgreSQL is connected through the dedicated asakai_media role.
+
+
+## First Super Admin
+
+The first administrator must be created from an interactive SSH terminal. The script refuses to create another user once any account exists, and the password is entered without terminal echo.
+
+    sudo docker run --rm -it --user 1000:1000 \
+      --network homeserver-db \
+      --env-file /etc/asakai-media/asakai.env \
+      -v /srv/asakai-media:/app \
+      -w /app \
+      node:24-bookworm-slim \
+      ./node_modules/.bin/tsx scripts/bootstrap-admin.ts
+
+Do not put the password in a command, environment variable, or chat message. Public sign-up remains disabled in the running application.
+
+The Admin sidebar includes a Kategori page for editing Indonesian and English category names/descriptions. The five seeded category keys remain fixed in V1 to preserve existing routes and article relations.

@@ -1,0 +1,40 @@
+# TODO — Asakai Media V1
+
+- [x] Phase 0: environment audit
+- [x] Phase 1: foundation, layouts, design tokens, Docker build
+- [x] Phase 2: bilingual public website, article pages, categories, search, static pages
+- [x] Phase 3: database, migrations, category seed, Prisma data layer, CRUD verification, bilingual reads, persistent media storage
+- [ ] Phase 4: Super Admin authentication, protected dashboard, article/category CRUD, editor, media library
+  - [x] Integrate Better Auth with Prisma and PostgreSQL
+  - [x] Disable public sign-up and add server-side Super Admin guards
+  - [x] Add private admin login page, session controls, and logout
+  - [x] Add one-time interactive first-admin bootstrap script
+  - [x] Bootstrap the real Super Admin account (password reset completed); browser login/logout acceptance remains
+  - [x] Implement article create/read/update/soft-delete server actions and admin pages
+  - [x] Add bilingual Tiptap editor, SEO fields, source references, and safe content renderer
+  - [x] Add protected Media Library, validated image uploads, and persistent file serving
+  - [x] Implement bilingual category name/description management for the five seeded categories (fixed internal keys)
+  - [x] Verify authenticated admin routes with a temporary Super Admin created through Better Auth; test account and session cleaned up
+  - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
+  - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
+  - [x] Verify category translation update transaction and rollback
+  - [ ] Verify article/category server actions through the actual admin UI and confirm real-owner login/logout
+  - [ ] Verify media deletion from the admin UI; implementation is present and reference guard reviewed
+- [ ] Phase 5: SEO, security audit, backup/restore, production preparation
+- [ ] Phase 6: resource benchmark and acceptance tests
+
+## Important guardrails
+
+- Keep the staging app loopback-only. Do not add a public reverse-proxy or tunnel route before Phase 4 and Phase 5 acceptance.
+- Use migrations for all production schema changes.
+- Keep database credentials outside the repository.
+- Do not publish sample content as real-world news.
+- Finalize contact details and privacy policy against the actual production configuration before launch.
+
+## Operations and release preparation
+- [x] Daily PostgreSQL and media backup script with dump/archive validation and 14-day retention.
+- [x] Schedule backup at 02:40 WIB (19:40 UTC) and configure 7-day log rotation.
+- [x] Restore drill into a disposable database passed; core table counts matched.
+- [ ] Configure encrypted off-host backup and test recovery.
+- [ ] Set up Git repository/remote for source version control; project directory currently has no .git metadata.
+- [ ] Configure domain, HTTPS, reverse proxy, privacy notice, and production security review.

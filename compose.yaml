@@ -1,0 +1,52 @@
+services:
+  web:
+    container_name: asakai-media-web
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file:
+      - /etc/asakai-media/asakai.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXT_TELEMETRY_DISABLED: "1"
+      MEDIA_STORAGE_DIR: /data/media
+    ports:
+      - "127.0.0.1:3004:3000"
+    volumes:
+      - /srv/asakai-media-storage:/data/media
+    networks:
+      - homeserver-db
+    mem_limit: 768m
+    cpus: 0.75
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /app/.next/cache:rw,noexec,nosuid,size=64m,mode=0755
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  homeserver-db:
+    external: true

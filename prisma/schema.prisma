@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  id
+  en
+}
+
+enum UserRole {
+  SUPER_ADMIN
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String    @db.VarChar(120)
+  email         String    @unique @db.VarChar(254)
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          UserRole  @default(SUPER_ADMIN)
+  disabledAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  posts         Post[]
+  mediaAssets   MediaAsset[]
+  updatedSettings SiteSetting[] @relation("SiteSettingUpdatedBy")
+  auditLogs     AuditLog[]
+
+  @@index([role, disabledAt])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(500)
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @db.VarChar(255)
+  providerId            String    @db.VarChar(100)
+  userId                String
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String    @id
+  identifier String    @db.VarChar(255)
+  value      String    @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@index([expiresAt])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  key       String   @unique @db.VarChar(40)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations CategoryTranslation[]
+  posts        Post[]
+}
+
+model CategoryTranslation {
+  id          String   @id @default(cuid())
+  categoryId  String
+  locale      Locale
+  name        String   @db.VarChar(80)
+  slug        String   @db.VarChar(100)
+  description String?  @db.VarChar(240)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@unique([locale, slug])
+  @@index([locale, name])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  key       String   @unique @db.VarChar(60)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations TagTranslation[]
+  postTags     PostTag[]
+}
+
+model TagTranslation {
+  id        String   @id @default(cuid())
+  tagId     String
+  locale    Locale
+  name      String   @db.VarChar(80)
+  slug      String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([tagId, locale])
+  @@unique([locale, slug])
+}
+
+model Post {
+  id              String   @id @default(cuid())
+  authorId        String
+  categoryId      String
+  featuredImageId String?
+  isFeatured      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  deletedAt       DateTime?
+
+  author        User        @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  featuredImage MediaAsset? @relation("FeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  translations PostTranslation[]
+  tags         PostTag[]
+
+  @@index([authorId, createdAt])
+  @@index([categoryId, createdAt])
+  @@index([isFeatured, updatedAt])
+  @@index([deletedAt])
+}
+
+model PostTranslation {
+  id               String        @id @default(cuid())
+  postId           String
+  locale           Locale
+  title            String        @db.VarChar(220)
+  slug             String        @db.VarChar(220)
+  excerpt          String        @db.VarChar(360)
+  contentJson      Json
+  seoTitle         String?       @db.VarChar(70)
+  metaDescription  String?       @db.VarChar(180)
+  status           ContentStatus @default(DRAFT)
+  isSample         Boolean       @default(false)
+  sources          Json?
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, locale])
+  @@unique([locale, slug])
+  @@index([locale, status, publishedAt])
+  @@index([postId, updatedAt])
+}
+
+model PostTag {
+  postId    String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model MediaAsset {
+  id           String    @id @default(cuid())
+  storageKey   String    @unique @db.VarChar(255)
+  originalName String    @db.VarChar(255)
+  storedName   String    @db.VarChar(255)
+  mimeType     String    @db.VarChar(100)
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?   @db.VarChar(220)
+  caption      String?   @db.VarChar(300)
+  attribution  String?   @db.VarChar(300)
+  createdById  String
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  creator         User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  featuredForPosts Post[] @relation("FeaturedImage")
+
+  @@index([createdById, createdAt])
+  @@index([deletedAt])
+}
+
+model SiteSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique @db.VarChar(100)
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+
+  updatedBy User? @relation("SiteSettingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String   @db.VarChar(100)
+  entityType String   @db.VarChar(100)
+  entityId   String?  @db.VarChar(100)
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
