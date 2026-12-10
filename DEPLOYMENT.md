@@ -24,7 +24,7 @@ Do not add a reverse-proxy or Cloudflare Tunnel route until the first Super Admi
 
 The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner must still verify their own login/logout through a local SSH tunnel before public exposure.
 
-Staging is available only on the server loopback at http://127.0.0.1:3004. Do not publish this port or add a reverse-proxy route yet.
+The temporary public staging hostname is https://asakaimedia.caldev.my.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly.
 
 ## Staging acceptance notes
 
@@ -44,6 +44,13 @@ Staging is available only on the server loopback at http://127.0.0.1:3004. Do no
 - Log output is written to /var/log/asakai-media-backup.log with seven daily rotations.
 - A restore drill on 2026-12-10 restored the dump into a disposable PostgreSQL database and matched core table counts.
 - These are local same-disk backups, not disaster recovery. The owner deferred off-host storage for now; GitHub protects source code only, not PostgreSQL or media. Treat loss of the server/disk as a remaining data-loss risk.
+
+## Temporary public hostname
+
+- Hostname: https://asakaimedia.caldev.my.id
+- Cloudflare Tunnel origin: http://127.0.0.1:3004 (HTTP on loopback; Cloudflare handles public HTTPS).
+- BETTER_AUTH_URL and NEXT_PUBLIC_SITE_URL are set in /etc/asakai-media/asakai.env.
+- Admin pages remain protected by Better Auth and are marked noindex. Public sign-up remains disabled.
 
 ## SEO routes
 

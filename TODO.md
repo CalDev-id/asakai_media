@@ -39,5 +39,7 @@
 - [x] Restore drill into a disposable database passed; core table counts matched.
 - [~] Encrypted off-host backup deferred by owner; GitHub protects source code only, not PostgreSQL/media. Local backup/restore remains active.
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
-- [ ] Configure domain, HTTPS, reverse proxy, privacy notice, and production security review.
+- [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
+- [ ] Complete owner browser login/logout and CMS UI acceptance.
+- [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.

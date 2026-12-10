@@ -82,3 +82,9 @@ The first administrator must be created from an interactive SSH terminal. The sc
 Do not put the password in a command, environment variable, or chat message. Public sign-up remains disabled in the running application.
 
 The Admin sidebar includes a Kategori page for editing Indonesian and English category names/descriptions. The five seeded category keys remain fixed in V1 to preserve existing routes and article relations.
+
+## Temporary deployment URL
+
+- Public staging hostname: https://asakaimedia.caldev.my.id
+- The Cloudflare Tunnel public hostname routes to the loopback-only application origin at http://127.0.0.1:3004.
+- Canonical URL and Better Auth base URL are configured in /etc/asakai-media/asakai.env; never commit that file.
