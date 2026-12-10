@@ -16,6 +16,7 @@
   - [x] Implement bilingual category name/description management for the five seeded categories (fixed internal keys)
   - [x] Verify authenticated admin routes with a temporary Super Admin created through Better Auth; test account and session cleaned up
   - [x] Verify real-owner CMS draft creation from the browser; database row persisted and public article route returned 404 while unpublished
+  - [x] Verify featured-image assignment from Media Library to draft article; DB relation persisted and public media URL returned HTTP 200; draft routes remain HTTP 404.
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
