@@ -45,3 +45,5 @@
 - [ ] Complete owner browser login/logout and CMS UI acceptance.
 - [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
+
+  - [x] Verify public rendering for temporary Indonesian and English PUBLISHED translations (both HTTP 200, expected titles/body and featured image HTTP 200); test data restored to original Indonesian DRAFT state and temporary scripts removed. Note: this validated the public read/render path using controlled DB fixtures, not the authenticated admin publish action.
