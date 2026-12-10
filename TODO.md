@@ -9,17 +9,18 @@
   - [x] Disable public sign-up and add server-side Super Admin guards
   - [x] Add private admin login page, session controls, and logout
   - [x] Add one-time interactive first-admin bootstrap script
-  - [x] Bootstrap the real Super Admin account (password reset completed); browser login/logout acceptance remains
+  - [x] Bootstrap the real Super Admin account and verify the owner's browser login; logout acceptance remains
   - [x] Implement article create/read/update/soft-delete server actions and admin pages
   - [x] Add bilingual Tiptap editor, SEO fields, source references, and safe content renderer
   - [x] Add protected Media Library, validated image uploads, and persistent file serving
   - [x] Implement bilingual category name/description management for the five seeded categories (fixed internal keys)
   - [x] Verify authenticated admin routes with a temporary Super Admin created through Better Auth; test account and session cleaned up
+  - [x] Verify real-owner CMS draft creation from the browser; database row persisted and public article route returned 404 while unpublished
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
-  - [ ] Verify article/category server actions through the actual admin UI and confirm real-owner login/logout
-  - [ ] Verify media deletion from the admin UI; implementation is present and reference guard reviewed
+  - [~] Verify article/category server actions through the actual admin UI: real-owner login and draft creation verified; edit/delete, category save, and logout remain
+  - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present and reference guard reviewed
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
   - [x] Add sitemap.xml generation for public routes and published database articles; disabled until HTTPS site URL is configured
