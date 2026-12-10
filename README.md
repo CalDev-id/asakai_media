@@ -9,7 +9,7 @@ Bilingual editorial publication and content management system for anime, manga, 
 - Phase 2 — Public website: completed and verified.
 - Phase 3 — Database and data layer: completed and verified.
 - Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD acceptance checks passed. Owner browser login/logout and remaining UI action checks are pending.
-- Phase 5 — SEO and production preparation: in progress; local backup/restore validated, HTTPS/domain and off-host backup pending.
+- Phase 5 — SEO and production preparation: in progress; local backup/restore and temporary HTTPS hostname validated. Off-host backup is deferred; production privacy/content/legal review remains.
 - Phase 6 — Resource benchmark: pending.
 
 ## Stack
@@ -54,7 +54,7 @@ Five bilingual evergreen sample articles are currently stored in src/lib/content
 
 Node.js is intentionally not installed on the HomeServer host. Run project commands through the Node 24 Docker image.
 
-The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. It is not exposed through a reverse proxy or public tunnel. The latest image includes global security headers and private no-store behavior for admin/auth responses.
+The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. Public HTTPS staging is provided by the existing Cloudflare Tunnel at https://asakaimedia.caldev.my.id; the application port itself is not publicly bound. The latest image includes global security headers and private no-store behavior for admin/auth responses.
 
 ## Security notes
 

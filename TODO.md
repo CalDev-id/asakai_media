@@ -4,7 +4,7 @@
 - [x] Phase 1: foundation, layouts, design tokens, Docker build
 - [x] Phase 2: bilingual public website, article pages, categories, search, static pages
 - [x] Phase 3: database, migrations, category seed, Prisma data layer, CRUD verification, bilingual reads, persistent media storage
-- [ ] Phase 4: Super Admin authentication, protected dashboard, article/category CRUD, editor, media library
+- [x] Phase 4: Super Admin authentication, protected dashboard, article/category CRUD, editor, media library (implementation and isolated server-side tests complete; owner browser acceptance pending)
   - [x] Integrate Better Auth with Prisma and PostgreSQL
   - [x] Disable public sign-up and add server-side Super Admin guards
   - [x] Add private admin login page, session controls, and logout
@@ -27,7 +27,7 @@
 
 ## Important guardrails
 
-- Keep the staging app loopback-only. Do not add a public reverse-proxy or tunnel route before Phase 4 and Phase 5 acceptance.
+- Keep the application origin loopback-only (127.0.0.1:3004); public access is only through the existing Cloudflare Tunnel. Do not bind the application port to a public interface.
 - Use migrations for all production schema changes.
 - Keep database credentials outside the repository.
 - Do not publish sample content as real-world news.

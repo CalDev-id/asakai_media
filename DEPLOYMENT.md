@@ -17,12 +17,12 @@ The Compose image has been built and the staging service asakai-media-web is run
 - Resource guardrails: 768 MiB memory, 0.75 CPU, 128 PIDs
 - Runtime filesystem: read-only except temporary cache and persistent media mount
 
-Do not add a reverse-proxy or Cloudflare Tunnel route until the first Super Admin bootstrap, successful login/logout acceptance tests, CMS authorization tests, and security review are complete. The service is currently reachable only from the host through 127.0.0.1:3004.
+The application origin remains reachable only on the host through 127.0.0.1:3004. Public HTTPS is provided by the existing Cloudflare Tunnel; do not bind the application port to a public interface.
 
 
 ## First administrator setup
 
-The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner must still verify their own login/logout through a local SSH tunnel before public exposure.
+The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner must still verify their own login/logout through the public staging hostname.
 
 The temporary public staging hostname is https://asakaimedia.caldev.my.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly.
 
@@ -33,7 +33,7 @@ The temporary public staging hostname is https://asakaimedia.caldev.my.id via th
 - Authenticated image upload returned HTTP 201; the stored image was served successfully and then removed.
 - Unauthenticated image upload returned HTTP 401.
 - Bilingual article create/update/soft-delete and category translation update were verified inside rollback-only database transactions; no test content was retained.
-- Remaining: exercise the actual article/category server actions and media deletion from the admin UI, and verify the owner's own login/logout. Keep staging loopback-only until those checks and the security/backup review are complete.
+- Remaining: exercise the actual article/category server actions and media deletion from the admin UI, and verify the owner's own login/logout. The public hostname is staging only; complete privacy/content/legal review before a production launch.
 
 ## Backup and recovery
 
@@ -56,4 +56,4 @@ The temporary public staging hostname is https://asakaimedia.caldev.my.id via th
 
 - /robots.txt excludes /admin and /api from crawlers.
 - /sitemap.xml includes public locale/category/static pages and published database articles.
-- Sitemap output intentionally remains empty until NEXT_PUBLIC_SITE_URL is configured with the real HTTPS canonical origin; do not publish a guessed hostname.
+- Sitemap canonical URLs use the temporary HTTPS staging hostname. Replace it with the production canonical hostname when the owner acquires/configures the final domain.
