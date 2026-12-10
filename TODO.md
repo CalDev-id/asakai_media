@@ -21,6 +21,8 @@
   - [ ] Verify article/category server actions through the actual admin UI and confirm real-owner login/logout
   - [ ] Verify media deletion from the admin UI; implementation is present and reference guard reviewed
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
+  - [x] Add robots.txt rules excluding admin/API paths
+  - [x] Add sitemap.xml generation for public routes and published database articles; disabled until HTTPS site URL is configured
 - [ ] Phase 6: resource benchmark and acceptance tests
 
 ## Important guardrails
@@ -35,6 +37,7 @@
 - [x] Daily PostgreSQL and media backup script with dump/archive validation and 14-day retention.
 - [x] Schedule backup at 02:40 WIB (19:40 UTC) and configure 7-day log rotation.
 - [x] Restore drill into a disposable database passed; core table counts matched.
-- [ ] Configure encrypted off-host backup and test recovery.
-- [ ] Set up Git repository/remote for source version control; project directory currently has no .git metadata.
+- [~] Encrypted off-host backup deferred by owner; GitHub protects source code only, not PostgreSQL/media. Local backup/restore remains active.
+- [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
 - [ ] Configure domain, HTTPS, reverse proxy, privacy notice, and production security review.
+- [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.

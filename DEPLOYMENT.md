@@ -6,7 +6,7 @@ The Compose image has been built and the staging service asakai-media-web is run
 
 ## Staging configuration
 
-- Project: /srv/asakai-media
+- Project: /home/caldev/projects/asakai_media (legacy compatibility symlink: /srv/asakai-media)
 - Compose service: web
 - Container name: asakai-media-web
 - Host binding: 127.0.0.1:3004 to container port 3000
@@ -22,9 +22,9 @@ Do not add a reverse-proxy or Cloudflare Tunnel route until the first Super Admi
 
 ## First administrator setup
 
-Run the one-time bootstrap from an interactive SSH terminal using the command documented in README.md. It prompts for the administrator name and email, then asks for the password twice without echoing it. The command uses /etc/asakai-media/asakai.env and connects to the shared homeserver-db Docker network. It refuses to run if a user already exists.
+The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner must still verify their own login/logout through a local SSH tunnel before public exposure.
 
-Staging is available only on the server loopback at http://127.0.0.1:3004. Do not publish this port or add a reverse-proxy route yet. After bootstrap, test login and logout through a local SSH tunnel before approving any public exposure.
+Staging is available only on the server loopback at http://127.0.0.1:3004. Do not publish this port or add a reverse-proxy route yet.
 
 ## Staging acceptance notes
 
@@ -37,10 +37,16 @@ Staging is available only on the server loopback at http://127.0.0.1:3004. Do no
 
 ## Backup and recovery
 
-- Daily backups run at 02:40 WIB (19:40 UTC; host timezone is UTC) (cron schedule 40 2 * * *).
+- Daily backups run at 02:40 WIB (19:40 UTC; host timezone is UTC) (cron schedule 40 19 * * * (host timezone UTC)).
 - PostgreSQL is saved in custom format and media storage is saved as a tar.gz archive under /srv/asakai-media-backups.
 - Backup directory is root-only (0700); backup files are root-only (0600).
 - Each run checks PostgreSQL dump readability and media archive integrity, retains 14 days, and refuses to run with less than 2 GiB free on /srv.
 - Log output is written to /var/log/asakai-media-backup.log with seven daily rotations.
 - A restore drill on 2026-12-10 restored the dump into a disposable PostgreSQL database and matched core table counts.
-- These are local same-disk backups, not disaster recovery. Configure an encrypted off-host copy before public launch.
+- These are local same-disk backups, not disaster recovery. The owner deferred off-host storage for now; GitHub protects source code only, not PostgreSQL or media. Treat loss of the server/disk as a remaining data-loss risk.
+
+## SEO routes
+
+- /robots.txt excludes /admin and /api from crawlers.
+- /sitemap.xml includes public locale/category/static pages and published database articles.
+- Sitemap output intentionally remains empty until NEXT_PUBLIC_SITE_URL is configured with the real HTTPS canonical origin; do not publish a guessed hostname.

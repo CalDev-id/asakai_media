@@ -27,7 +27,7 @@ Bilingual editorial publication and content management system for anime, manga, 
 
 ## Project location
 
-/srv/asakai-media
+/home/caldev/projects/asakai_media (legacy compatibility path: /srv/asakai-media)
 
 ## Public routes
 
@@ -54,7 +54,7 @@ Five bilingual evergreen sample articles are currently stored in src/lib/content
 
 Node.js is intentionally not installed on the HomeServer host. Run project commands through the Node 24 Docker image.
 
-The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. It is not exposed through a reverse proxy or public tunnel. The latest image includes global security headers and private no-store behavior for admin/auth responses.
+The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. It is not exposed through a reverse proxy or public tunnel. The latest image includes global security headers and private no-store behavior for admin/auth responses.
 
 ## Security notes
 
