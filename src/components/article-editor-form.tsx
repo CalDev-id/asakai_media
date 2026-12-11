@@ -27,6 +27,7 @@ type InitialArticle = {
   categoryKey: string;
   isFeatured: boolean;
   featuredImageId?: string | null;
+  featuredImage?: { url: string; originalName: string } | null;
   translations: Partial<Record<Locale, TranslationForm>>;
 };
 
@@ -63,10 +64,8 @@ function parseSources(value: string): Source[] {
 export function ArticleEditorForm({
   categories,
   initial,
-  mediaAssets,
 }: {
   categories: { key: string; idName: string; enName: string }[];
-  mediaAssets: { id: string; storageKey: string; originalName: string; altText: string | null }[];
   initial?: InitialArticle;
 }) {
   const router = useRouter();
@@ -75,7 +74,11 @@ export function ArticleEditorForm({
   const [categoryKey, setCategoryKey] = useState(initial?.categoryKey ?? categories[0]?.key ?? "anime");
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
   const [featuredImageId, setFeaturedImageId] = useState(initial?.featuredImageId ?? "");
-  const [uploadedImage, setUploadedImage] = useState<{ url: string; originalName: string } | null>(null);
+  const [featuredImagePreview, setFeaturedImagePreview] = useState<{
+    url: string;
+    originalName: string;
+    source: "current" | "uploaded";
+  } | null>(initial?.featuredImage ? { ...initial.featuredImage, source: "current" } : null);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageError, setImageError] = useState("");
   const [translations, setTranslations] = useState<Record<Locale, TranslationForm>>({
@@ -111,7 +114,7 @@ export function ArticleEditorForm({
         return;
       }
       setFeaturedImageId(result.asset.id);
-      setUploadedImage({ url: result.url, originalName: result.asset.originalName });
+      setFeaturedImagePreview({ url: result.url, originalName: result.asset.originalName, source: "uploaded" });
     } catch {
       setImageError("Tidak dapat menghubungi layanan upload gambar.");
     } finally {
@@ -160,7 +163,7 @@ export function ArticleEditorForm({
         </div>
         <div className="admin-editor-actions">
           <Link className="admin-button admin-button-secondary" href="/admin/articles">Batal</Link>
-          <button className="admin-button admin-button-primary" type="submit" disabled={pending || imageUploading}>
+          <button className="admin-button admin-button-primary" type="submit" disabled={pending || imageUploading || (!initial?.id && !featuredImageId)}>
             {pending ? <LoaderCircle size={15} className="admin-login-spinner" /> : <Save size={15} />}
             {pending ? "Menerbitkan..." : (initial?.id ? "Simpan & perbarui" : "Terbitkan artikel")}
           </button>
@@ -233,28 +236,18 @@ export function ArticleEditorForm({
                   event.currentTarget.value = "";
                 }}
               />
-              <span className="admin-field-hint">Upload langsung di sini · JPEG, PNG, WebP, AVIF · maksimal 5 MB.</span>
+              <span className="admin-field-hint">{initial?.id ? "Gambar saat ini tetap dipakai jika tidak diganti. Upload gambar baru untuk menggantinya." : "Wajib upload gambar baru untuk setiap artikel. JPEG, PNG, WebP, atau AVIF · maksimal 5 MB."}</span>
               {imageUploading ? <p className="admin-field-hint"><LoaderCircle size={14} className="admin-login-spinner" /> Mengunggah gambar...</p> : null}
               {imageError ? <p className="admin-form-error" role="alert">{imageError}</p> : null}
-              {uploadedImage ? (
+              {featuredImagePreview ? (
                 <div className="admin-featured-upload-preview">
-                  <Image src={uploadedImage.url} alt={translations.id.title || uploadedImage.originalName} width={640} height={360} unoptimized />
-                  <span>{uploadedImage.originalName} · siap dipakai</span>
+                  <Image src={featuredImagePreview.url} alt={translations.id.title || featuredImagePreview.originalName} width={640} height={360} unoptimized />
+                  <span>{featuredImagePreview.originalName} · {featuredImagePreview.source === "current" ? "gambar artikel saat ini" : "gambar baru · siap dipakai"}</span>
                 </div>
               ) : null}
-              <label htmlFor="article-existing-image">Atau pilih dari Media Library</label>
-              <select
-                id="article-existing-image"
-                className="admin-input"
-                value={featuredImageId}
-                onChange={(event) => {
-                  setFeaturedImageId(event.target.value);
-                  setUploadedImage(null);
-                }}
-              >
-                <option value="">Tanpa gambar utama</option>
-                {mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.originalName}</option>)}
-              </select>
+              {!initial?.id && !featuredImageId && !imageUploading ? (
+                <p className="admin-field-hint" role="status">Upload gambar utama untuk mengaktifkan tombol terbitkan.</p>
+              ) : null}
             </div>
 
             <label className="admin-checkbox-row">

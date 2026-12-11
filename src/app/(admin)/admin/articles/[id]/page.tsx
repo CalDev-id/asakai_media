@@ -13,6 +13,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
     include: {
       category: true,
       translations: true,
+      featuredImage: { select: { storageKey: true, originalName: true } },
     },
   });
 
@@ -44,15 +45,12 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
     ]),
   );
 
-  const mediaAssets = await getPrismaClient().mediaAsset.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 100, select: { id: true, storageKey: true, originalName: true, altText: true } });
-
   return (
     <>
       <div className="admin-edit-delete">
         <DeleteArticleButton id={post.id} />
       </div>
       <ArticleEditorForm
-        mediaAssets={mediaAssets}
         categories={await getPrismaClient().category.findMany({
           include: { translations: true },
           orderBy: { key: "asc" },
@@ -66,6 +64,10 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
           categoryKey: post.category.key,
           isFeatured: post.isFeatured,
           featuredImageId: post.featuredImageId,
+          featuredImage: post.featuredImage ? {
+            url: "/media/" + post.featuredImage.storageKey,
+            originalName: post.featuredImage.originalName,
+          } : null,
           translations: translations as never,
         }}
       />

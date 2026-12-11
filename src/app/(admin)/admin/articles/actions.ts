@@ -72,6 +72,9 @@ export async function saveArticle(input: ArticleSaveInput) {
       .filter((entry): entry is { locale: "id" | "en"; value: z.infer<typeof translationSchema> } => Boolean(entry.value?.title?.trim()));
 
     const idTranslation = data.translations.id;
+    if (!data.id && !data.featuredImageId) {
+      return { ok: false as const, error: "Unggah gambar utama baru sebelum menerbitkan artikel." };
+    }
     if (!idTranslation?.title?.trim() || !idTranslation.excerpt?.trim()) {
       return { ok: false as const, error: "Judul dan ringkasan Bahasa Indonesia wajib diisi sebelum artikel diterbitkan." };
     }

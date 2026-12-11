@@ -16,12 +16,12 @@
   - [x] Implement bilingual category name/description management for the five seeded categories (fixed internal keys)
   - [x] Verify authenticated admin routes with a temporary Super Admin created through Better Auth; test account and session cleaned up
   - [x] Verify real-owner CMS form persistence and featured-image assignment; temporary test article subsequently soft-deleted after owner chose direct publishing
-  - [x] Verify featured-image assignment from Media Library to draft article; DB relation persisted and public media URL returned HTTP 200; draft routes remain HTTP 404.
+  - [x] Historical isolated verification of featured-image assignment from Media Library (the selection workflow was subsequently removed by product decision).
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
   - [~] Verify article/category server actions through the actual admin UI: real-owner login, direct publishing, and category-save verified; article edit/update and delete-button browser acceptance remain
-  - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present, reference guard reviewed, and client/server failure handling hardened
+  - [ ] Verify featured-image upload from the real owner's article editor and read-only Media Library audit page.
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
   - [x] Add sitemap.xml generation for public routes and published database articles; disabled until HTTPS site URL is configured
@@ -44,7 +44,7 @@
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
 - [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
 - [x] Owner browser login/logout acceptance; logout correctly redirects to /admin/login.
-- [ ] Complete owner browser acceptance for article edit/update, delete button, and Media Library upload/delete.
+- [ ] Complete owner browser acceptance for article edit/update and delete button.
 - [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
 
@@ -52,7 +52,7 @@
 
 ## Editorial workflow decision
 
-- Direct publishing only: saving a new or edited article publishes it immediately. The admin editor has no Draft or Archived selector. Indonesian title, excerpt, and body are required; English translation is optional. Images can be uploaded in the article form as a featured image and from the rich-text toolbar for inline placement.
+- Direct publishing only: saving a new or edited article publishes it immediately. The admin editor has no Draft or Archived selector. Indonesian title, excerpt, and body are required; English translation is optional. Each new article must upload a new featured image in its editor; editing keeps the currently attached image unless a replacement is uploaded. Inline images are uploaded from the rich-text toolbar. Media Library is a read-only audit inventory and cannot be used to select, upload, or delete images.
 - The previous temporary CMS test article was soft-deleted; no active draft should remain.
 
 ## Direct publishing follow-up
@@ -88,3 +88,10 @@
 - [x] Add client/server error handling to Media Library soft-delete so DB failures are shown in the UI instead of becoming unhandled client errors.
 - [x] Keep media deletion as soft-delete; physical file remains on disk for recovery.
 - [x] Prevent deletion of media referenced by a published article's featured image or inline image content.
+
+## Media workflow — owner decision
+
+- [x] New articles require a fresh featured-image upload; server-side validation rejects creation without one.
+- [x] Edit form previews only the image already attached to that article and supports replacing it by uploading a new file; no media-library picker.
+- [x] Media Library is read-only and audit-only: lists stored assets, file metadata, uploader, and detected article usage.
+- [x] Remove standalone Media Library upload, copy-URL, and delete controls; preserve the protected upload API used by article cover and inline-image uploads.
