@@ -69,3 +69,17 @@ This baseline does not replace an owner browser acceptance test. The following s
 4. Confirm Media Library shows the image and its usage, without any select/upload/delete controls.
 
 A longer soak test or higher-concurrency load test should only be run if actual usage indicates it is needed.
+
+## Post-deployment public browser and staging-index checks
+
+Captured 11 December 2026 after the staging update:
+
+- Headless Chrome loaded the Indonesian and English homepages, news pages, Anime category, sample article, About, Contact, Privacy Policy, Editorial Policy, and admin login. All tested public routes returned HTTP 200; the unauthenticated admin article route redirected to the login page.
+- The updated About page copy was verified in both languages.
+- Public page responses now carry X-Robots-Tag: noindex, nofollow. Page metadata reports noindex, nofollow, noarchive; the admin login remains noindex/nofollow/nocache.
+- robots.txt no longer advertises a sitemap while indexing is disabled. sitemap.xml returns an empty URL set.
+- Article validation helper checks passed for slug normalization, document text extraction, heading/link/local-media preservation, and rejection of an oversized document.
+- Post-deployment web container health is healthy. Its memory snapshot was 85.2 MiB of 768 MiB (11.1%), and CPU was 0.00% at measurement time.
+- The daily backup timer remains active. Database counts remain one Super Admin, zero active posts, two previously soft-deleted QA posts, and four media records; this deployment did not change database content.
+
+Authenticated article create/edit/delete actions remain unverified because they require the owner's existing Super Admin browser session. No owner password or session token was requested or changed.

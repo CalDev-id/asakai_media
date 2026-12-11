@@ -10,6 +10,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM base AS builder
+ARG ASAKAI_INDEXING_ENABLED=false
+ENV ASAKAI_INDEXING_ENABLED=$ASAKAI_INDEXING_ENABLED
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

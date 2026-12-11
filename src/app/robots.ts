@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const indexingEnabled = process.env.ASAKAI_INDEXING_ENABLED === "true";
 
   return {
     rules: {
@@ -9,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api"],
     },
-    ...(siteUrl ? { sitemap: siteUrl + "/sitemap.xml" } : {}),
+    ...(indexingEnabled && siteUrl ? { sitemap: siteUrl + "/sitemap.xml" } : {}),
   };
 }

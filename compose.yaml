@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        ASAKAI_INDEXING_ENABLED: ${ASAKAI_INDEXING_ENABLED:-false}
     restart: unless-stopped
     init: true
     env_file:

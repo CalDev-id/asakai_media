@@ -3,6 +3,7 @@ import "./globals.css";
 
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const metadataBase = new URL(configuredSiteUrl || "https://asakaimedia.caldev.my.id");
+const indexingEnabled = process.env.ASAKAI_INDEXING_ENABLED === "true";
 
 export const metadata: Metadata = {
   metadataBase,
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
     "Media digital bilingual yang membahas anime, manga, gaming, VTuber, dan budaya pop Jepang.",
   applicationName: "Asakai Media",
   robots: {
-    index: true,
-    follow: true,
+    index: indexingEnabled,
+    follow: indexingEnabled,
+    ...(!indexingEnabled ? { noarchive: true } : {}),
   },
 };
 

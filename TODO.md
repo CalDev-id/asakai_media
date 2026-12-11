@@ -104,3 +104,22 @@
 - [x] Recheck unauthenticated admin redirects, media upload HTTP 401, and admin security headers.
 - [ ] Final owner browser acceptance for image upload, create/publish, edit/update, and soft-delete.
 - [ ] Revisit longer soak/load testing only if real usage requires it.
+
+## Staging search-indexing gate
+
+- [x] Disable search indexing by default for the staging build and runtime.
+- [x] Add an explicit ASAKAI_INDEXING_ENABLED launch switch for page metadata, response headers, robots.txt sitemap discovery, and sitemap contents.
+- [x] Correct the About page copy so it no longer says the CMS workflow is not ready.
+- [ ] Keep indexing disabled until the official domain, verified contact details, privacy policy, and editorial content are approved.
+
+## Post-deployment public browser acceptance — 11 December 2026
+
+- [x] Headless Chrome smoke-tested Indonesian and English homepages, news, category, sample article, About, Contact, Privacy, Editorial Policy, and admin login.
+- [x] Unauthenticated admin article route redirected to the login page.
+- [x] Confirmed the staging deployment returns X-Robots-Tag and page metadata set to noindex/nofollow.
+- [x] Confirmed robots.txt does not advertise a sitemap and sitemap.xml is empty while indexing is disabled.
+- [x] Verified the About page no longer says the CMS workflow is not ready.
+- [x] Article validation helper checks passed for slug normalization, content structure, allowed link/media retention, and oversized-document rejection.
+- [x] Confirmed the new deployment is healthy and the daily backup timer remains active.
+- [ ] Owner-authenticated browser acceptance: featured/inline image upload, article publish, edit/update, soft-delete, and Media Library read-only audit.
+- [ ] Accessibility follow-up: root HTML lang is currently Indonesian on /en routes; the public locale wrapper already carries the correct per-page lang attribute.

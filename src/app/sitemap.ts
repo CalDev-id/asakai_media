@@ -5,6 +5,8 @@ import { categories, locales } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (process.env.ASAKAI_INDEXING_ENABLED !== "true") return [];
+
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!configuredUrl) return [];
 
