@@ -9,7 +9,7 @@
   - [x] Disable public sign-up and add server-side Super Admin guards
   - [x] Add private admin login page, session controls, and logout
   - [x] Add one-time interactive first-admin bootstrap script
-  - [x] Bootstrap the real Super Admin account and verify the owner's browser login; logout acceptance remains
+  - [x] Bootstrap the real Super Admin account and verify the owner's browser login and logout.
   - [x] Implement article create/read/update/soft-delete server actions and admin pages; CMS now publishes immediately with no draft workflow
   - [x] Add bilingual Tiptap editor, SEO fields, source references, safe content renderer, and direct image upload for featured/body images
   - [x] Add protected Media Library, validated image uploads, and persistent file serving
@@ -21,11 +21,11 @@
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
   - [~] Verify article/category server actions through the actual admin UI: real-owner login, direct publishing, and category-save verified; article edit/update and delete-button browser acceptance remain
-  - [ ] Verify featured-image upload from the real owner's article editor and read-only Media Library audit page.
+  - [ ] Owner browser acceptance: new article cover upload and read-only Media Library audit.
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
   - [x] Add sitemap.xml generation for public routes and published database articles; disabled until HTTPS site URL is configured
-- [ ] Phase 6: resource benchmark and acceptance tests
+- [~] Phase 6: initial resource benchmark completed; final owner acceptance tests remain
 
 ## Important guardrails
 
@@ -44,7 +44,7 @@
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
 - [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
 - [x] Owner browser login/logout acceptance; logout correctly redirects to /admin/login.
-- [ ] Complete owner browser acceptance for article edit/update and delete button.
+- [ ] Owner browser acceptance for article edit/update and soft-delete button.
 - [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
 
@@ -60,7 +60,7 @@
 - [x] Keep a single publish button in the article editor.
 - [x] Surface server validation and database errors next to the editor toolbar; catch client submission failures.
 - [x] Map common Prisma slug/relation errors to actionable messages and log unexpected CMS save failures server-side.
-- [ ] Owner acceptance test: create and publish a real article after refreshing the editor to load the current Server Action bundle.
+- [ ] Owner browser acceptance: create and publish an article after refreshing the editor to load the current Server Action bundle.
 
 ## Security and production smoke checks
 
@@ -77,7 +77,7 @@
 - [x] Verify the owner-created test article was published through the admin UI, then soft-delete it after owner confirmation; its image remains accessible.
 - [x] Owner verified logout returns to /admin/login.
 - [x] Owner clicked Save on a category; matching category.update audit log and both locale update timestamps verified in PostgreSQL.
-- [ ] Owner browser acceptance remains for article edit/update and delete button.
+- [ ] Owner browser acceptance remains for article edit/update and soft-delete button.
 
 ## Category management scope
 
@@ -95,3 +95,12 @@
 - [x] Edit form previews only the image already attached to that article and supports replacing it by uploading a new file; no media-library picker.
 - [x] Media Library is read-only and audit-only: lists stored assets, file metadata, uploader, and detected article usage.
 - [x] Remove standalone Media Library upload, copy-URL, and delete controls; preserve the protected upload API used by article cover and inline-image uploads.
+
+## Phase 6 — baseline captured 11 December 2026
+
+- [x] Run a lightweight 100-request HTTPS benchmark across health, Indonesian/English homepages, news, and admin login (5 concurrent; all 100 returned HTTP 200).
+- [x] Capture p50/p95 response times and web/PostgreSQL memory snapshots; see BENCHMARK-BASELINE.md.
+- [x] Verify container limits remain 0.75 CPU / 768 MiB RAM for web and 1 CPU / 1 GiB RAM for shared PostgreSQL.
+- [x] Recheck unauthenticated admin redirects, media upload HTTP 401, and admin security headers.
+- [ ] Final owner browser acceptance for image upload, create/publish, edit/update, and soft-delete.
+- [ ] Revisit longer soak/load testing only if real usage requires it.

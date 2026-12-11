@@ -8,9 +8,9 @@ Bilingual editorial publication and content management system for anime, manga, 
 - Phase 1 — Foundation: completed and verified.
 - Phase 2 — Public website: completed and verified.
 - Phase 3 — Database and data layer: completed and verified.
-- Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD acceptance checks passed. Owner browser login/logout and remaining UI action checks are pending.
+- Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD checks passed. Owner browser login/logout are verified; final article image/create/edit/delete acceptance remains.
 - Phase 5 — SEO and production preparation: in progress; local backup/restore and temporary HTTPS hostname validated. Off-host backup is deferred; production privacy/content/legal review remains.
-- Phase 6 — Resource benchmark: pending.
+- Phase 6 — Resource benchmark: initial 100-request HTTPS baseline captured; final owner browser acceptance remains. See BENCHMARK-BASELINE.md.
 
 ## Stack
 
@@ -92,3 +92,7 @@ The Admin sidebar includes a Kategori page for editing Indonesian and English ca
 ## Editorial workflow
 
 The CMS uses direct publishing: a successful article submission publishes immediately. Indonesian is required; English is optional. The article form supports direct featured-image upload, and the rich-text toolbar uploads and inserts inline images. There is no draft workflow in the admin UI.
+
+## Resource baseline
+
+The initial lightweight staging benchmark was captured on 11 December 2026: 100 HTTPS requests across five routes, five concurrent, all HTTP 200. Web memory remained below 20% of its 768 MiB container limit in the post-run snapshot. Detailed response percentiles, host/container limits, security checks, and remaining acceptance work are recorded in BENCHMARK-BASELINE.md.
