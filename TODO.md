@@ -20,7 +20,7 @@
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
-  - [~] Verify article/category server actions through the actual admin UI: real-owner login and direct publishing verified with owner-created test post; edit/update, delete-button, category-save, and logout browser acceptance remain
+  - [~] Verify article/category server actions through the actual admin UI: real-owner login and direct publishing verified with owner-created test post; edit/update, delete-button, and category-save browser acceptance remain
   - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present and reference guard reviewed
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
@@ -37,12 +37,14 @@
 
 ## Operations and release preparation
 - [x] Daily PostgreSQL and media backup script with dump/archive validation and 14-day retention.
-- [x] Schedule backup at 02:40 WIB (19:40 UTC) and configure 7-day log rotation.
-- [x] Restore drill into a disposable database passed; core table counts matched.
+- [x] Verify the systemd-triggered backup service succeeds and the latest pair contains a valid PostgreSQL dump plus all six media files.
+- [x] Schedule daily backup at 19:30 WIB (12:30 UTC) with a persistent systemd timer and up to 3 minutes of randomized delay; log to /var/log/asakai-media-backup.log with 7 daily rotations.
+- [x] Restore drill passed in an isolated PostgreSQL 17 container: database restored successfully (5 categories, 4 media records, 2 posts, 2 translations); media archive extracted all 6 stored files.
 - [~] Encrypted off-host backup deferred by owner; GitHub protects source code only, not PostgreSQL/media. Local backup/restore remains active.
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
 - [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
-- [ ] Complete owner browser login/logout and CMS UI acceptance.
+- [x] Owner browser login/logout acceptance; logout correctly redirects to /admin/login.
+- [ ] Complete owner browser acceptance for article edit/update, delete button, category save, and Media Library upload/delete.
 - [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
 
@@ -70,7 +72,8 @@
 - [x] Add visible error handling for article soft-delete and admin sign-out client actions.
 - [x] Run TypeScript, ESLint, and production Docker build successfully.
 - [x] Verify the owner-created test article was published through the admin UI, then soft-delete it after owner confirmation; its image remains accessible.
-- [ ] Owner browser acceptance: edit/update an existing article, use the delete button, save a category, and sign out then confirm /admin redirects to login.
+- [x] Owner verified logout returns to /admin/login.
+- [ ] Owner browser acceptance remains for edit/update, delete button, and category save.
 
 ## Category management scope
 
