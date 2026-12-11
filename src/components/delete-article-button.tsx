@@ -14,13 +14,18 @@ export function DeleteArticleButton({ id }: { id: string }) {
     if (!window.confirm("Hapus artikel ini? Artikel akan dipindahkan ke status terhapus dan tidak tampil di situs publik.")) return;
     setError("");
     startTransition(async () => {
-      const result = await deleteArticle(id);
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = await deleteArticle(id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.replace("/admin/articles");
+        router.refresh();
+      } catch (cause) {
+        console.error("[ARTICLE_DELETE]", cause);
+        setError("Artikel gagal dihapus. Coba muat ulang halaman dan ulangi.");
       }
-      router.replace("/admin/articles");
-      router.refresh();
     });
   }
 

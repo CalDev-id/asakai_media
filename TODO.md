@@ -20,7 +20,7 @@
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
-  - [~] Verify article/category server actions through the actual admin UI: real-owner login verified; direct-publish, edit/delete, category save, and logout owner acceptance remain
+  - [~] Verify article/category server actions through the actual admin UI: real-owner login and direct publishing verified with owner-created test post; edit/update, delete-button, category-save, and logout browser acceptance remain
   - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present and reference guard reviewed
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
@@ -59,3 +59,19 @@
 - [x] Surface server validation and database errors next to the editor toolbar; catch client submission failures.
 - [x] Map common Prisma slug/relation errors to actionable messages and log unexpected CMS save failures server-side.
 - [ ] Owner acceptance test: create and publish a real article after refreshing the editor to load the current Server Action bundle.
+
+## Security and production smoke checks
+
+- [x] Confirm unauthenticated requests to /admin/articles, /admin/categories, and /admin/settings redirect to /admin/login (HTTP 307).
+- [x] Confirm public Better Auth email/password sign-up is disabled.
+- [x] Confirm unauthenticated media upload is rejected (HTTP 401).
+- [x] Confirm public ID/EN homepages, health endpoint, and sitemap return HTTP 200.
+- [x] Add metadataBase from NEXT_PUBLIC_SITE_URL with the configured Asakai temporary HTTPS origin as build fallback; Next metadata warning no longer appears.
+- [x] Add visible error handling for article soft-delete and admin sign-out client actions.
+- [x] Run TypeScript, ESLint, and production Docker build successfully.
+- [x] Verify the owner-created test article was published through the admin UI, then soft-delete it after owner confirmation; its image remains accessible.
+- [ ] Owner browser acceptance: edit/update an existing article, use the delete button, save a category, and sign out then confirm /admin redirects to login.
+
+## Category management scope
+
+- V1 currently supports editing Indonesian/English names and descriptions for five fixed categories (anime, manga, gaming, vtuber, culture). Creating/removing categories is intentionally disabled because the public navigation, route list, and article validation currently use those fixed keys.

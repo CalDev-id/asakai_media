@@ -545,3 +545,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color: var(--admin-muted, #6b7280);
   font-size: 0.8125rem;
 }
+
+.admin-signout-wrap { display: grid; gap: 6px; }
+.admin-signout-error { color: #fda29b; font-size: 10px; line-height: 1.5; }
