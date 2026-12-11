@@ -34,12 +34,17 @@ export function DeleteMediaButton({ id }: { id: string }) {
     if (!window.confirm("Hapus media ini dari library? File fisik tetap disimpan untuk pemulihan.")) return;
     setError("");
     startTransition(async () => {
-      const result = await deleteMediaAsset(id);
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = await deleteMediaAsset(id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.refresh();
+      } catch (cause) {
+        console.error("[MEDIA_DELETE_ACTION]", cause);
+        setError("Media gagal dihapus. Coba muat ulang halaman dan ulangi.");
       }
-      router.refresh();
     });
   }
 
@@ -49,7 +54,7 @@ export function DeleteMediaButton({ id }: { id: string }) {
         {pending ? <LoaderCircle size={13} className="admin-login-spinner" /> : <Trash2 size={13} />}
         Hapus
       </button>
-      {error ? <small role="alert">{error}</small> : null}
+      {error ? <small role="alert" aria-live="assertive">{error}</small> : null}
     </div>
   );
 }

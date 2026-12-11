@@ -20,8 +20,8 @@
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
-  - [~] Verify article/category server actions through the actual admin UI: real-owner login and direct publishing verified with owner-created test post; edit/update, delete-button, and category-save browser acceptance remain
-  - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present and reference guard reviewed
+  - [~] Verify article/category server actions through the actual admin UI: real-owner login, direct publishing, and category-save verified; article edit/update and delete-button browser acceptance remain
+  - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present, reference guard reviewed, and client/server failure handling hardened
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
   - [x] Add sitemap.xml generation for public routes and published database articles; disabled until HTTPS site URL is configured
@@ -44,7 +44,7 @@
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
 - [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
 - [x] Owner browser login/logout acceptance; logout correctly redirects to /admin/login.
-- [ ] Complete owner browser acceptance for article edit/update, delete button, category save, and Media Library upload/delete.
+- [ ] Complete owner browser acceptance for article edit/update, delete button, and Media Library upload/delete.
 - [ ] Complete production privacy/content/legal review before public launch.
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
 
@@ -76,8 +76,15 @@
 - [x] Verify public and admin-login responses include nosniff, frame denial, referrer policy, and restrictive permissions policy headers.
 - [x] Verify the owner-created test article was published through the admin UI, then soft-delete it after owner confirmation; its image remains accessible.
 - [x] Owner verified logout returns to /admin/login.
-- [ ] Owner browser acceptance remains for edit/update, delete button, and category save.
+- [x] Owner clicked Save on a category; matching category.update audit log and both locale update timestamps verified in PostgreSQL.
+- [ ] Owner browser acceptance remains for article edit/update and delete button.
 
 ## Category management scope
 
 - V1 currently supports editing Indonesian/English names and descriptions for five fixed categories (anime, manga, gaming, vtuber, culture). Creating/removing categories is intentionally disabled because the public navigation, route list, and article validation currently use those fixed keys.
+
+## Media Library reliability follow-up
+
+- [x] Add client/server error handling to Media Library soft-delete so DB failures are shown in the UI instead of becoming unhandled client errors.
+- [x] Keep media deletion as soft-delete; physical file remains on disk for recovery.
+- [x] Prevent deletion of media referenced by a published article's featured image or inline image content.
