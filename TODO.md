@@ -10,17 +10,17 @@
   - [x] Add private admin login page, session controls, and logout
   - [x] Add one-time interactive first-admin bootstrap script
   - [x] Bootstrap the real Super Admin account and verify the owner's browser login; logout acceptance remains
-  - [x] Implement article create/read/update/soft-delete server actions and admin pages
-  - [x] Add bilingual Tiptap editor, SEO fields, source references, and safe content renderer
+  - [x] Implement article create/read/update/soft-delete server actions and admin pages; CMS now publishes immediately with no draft workflow
+  - [x] Add bilingual Tiptap editor, SEO fields, source references, safe content renderer, and direct image upload for featured/body images
   - [x] Add protected Media Library, validated image uploads, and persistent file serving
   - [x] Implement bilingual category name/description management for the five seeded categories (fixed internal keys)
   - [x] Verify authenticated admin routes with a temporary Super Admin created through Better Auth; test account and session cleaned up
-  - [x] Verify real-owner CMS draft creation from the browser; database row persisted and public article route returned 404 while unpublished
+  - [x] Verify real-owner CMS form persistence and featured-image assignment; temporary test article subsequently soft-deleted after owner chose direct publishing
   - [x] Verify featured-image assignment from Media Library to draft article; DB relation persisted and public media URL returned HTTP 200; draft routes remain HTTP 404.
   - [x] Verify authenticated media upload, persistent image serving, and unauthenticated upload rejection
   - [x] Verify bilingual article create/update/soft-delete database transaction and rollback
   - [x] Verify category translation update transaction and rollback
-  - [~] Verify article/category server actions through the actual admin UI: real-owner login and draft creation verified; edit/delete, category save, and logout remain
+  - [~] Verify article/category server actions through the actual admin UI: real-owner login verified; direct-publish, edit/delete, category save, and logout owner acceptance remain
   - [ ] Verify media upload and deletion from the real owner's admin UI; implementation is present and reference guard reviewed
 - [ ] Phase 5: SEO, security audit, backup/restore, production preparation
   - [x] Add robots.txt rules excluding admin/API paths
@@ -47,3 +47,8 @@
 - [x] Correct project documentation to /home/caldev/projects/asakai_media; retain /srv/asakai-media as a compatibility symlink.
 
   - [x] Verify public rendering for temporary Indonesian and English PUBLISHED translations (both HTTP 200, expected titles/body and featured image HTTP 200); test data restored to original Indonesian DRAFT state and temporary scripts removed. Note: this validated the public read/render path using controlled DB fixtures, not the authenticated admin publish action.
+
+## Editorial workflow decision
+
+- Direct publishing only: saving a new or edited article publishes it immediately. The admin editor has no Draft or Archived selector. Indonesian title, excerpt, and body are required; English translation is optional. Images can be uploaded in the article form as a featured image and from the rich-text toolbar for inline placement.
+- The previous temporary CMS test article was soft-deleted; no active draft should remain.

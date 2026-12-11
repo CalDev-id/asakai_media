@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { JSONContent } from "@tiptap/core";
 import { Check, Globe2, LoaderCircle, Save, Star } from "lucide-react";
+import Image from "next/image";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { saveArticle, type ArticleSaveInput } from "@/app/(admin)/admin/articles/actions";
 
 type Locale = "id" | "en";
-type Status = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 type Source = { label: string; url: string };
 
 type TranslationForm = {
@@ -18,7 +18,6 @@ type TranslationForm = {
   excerpt: string;
   seoTitle: string;
   metaDescription: string;
-  status: Status;
   contentJson: JSONContent;
   sourcesText: string;
 };
@@ -40,7 +39,6 @@ function emptyTranslation(): TranslationForm {
     excerpt: "",
     seoTitle: "",
     metaDescription: "",
-    status: "DRAFT",
     contentJson: emptyDocument,
     sourcesText: "",
   };
@@ -77,6 +75,9 @@ export function ArticleEditorForm({
   const [categoryKey, setCategoryKey] = useState(initial?.categoryKey ?? categories[0]?.key ?? "anime");
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
   const [featuredImageId, setFeaturedImageId] = useState(initial?.featuredImageId ?? "");
+  const [uploadedImage, setUploadedImage] = useState<{ url: string; originalName: string } | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageError, setImageError] = useState("");
   const [translations, setTranslations] = useState<Record<Locale, TranslationForm>>({
     id: { ...emptyTranslation(), ...initial?.translations.id },
     en: { ...emptyTranslation(), ...initial?.translations.en },
@@ -89,6 +90,33 @@ export function ArticleEditorForm({
       ...previous,
       [activeLocale]: { ...previous[activeLocale], [field]: value },
     }));
+  }
+
+  async function handleFeaturedImageUpload(file: File | null) {
+    if (!file) return;
+    setImageError("");
+    setImageUploading(true);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      formData.set("altText", translations.id.title.trim().slice(0, 220));
+      const response = await fetch("/api/admin/media", { method: "POST", body: formData });
+      const result = await response.json() as {
+        error?: string;
+        asset?: { id: string; originalName: string };
+        url?: string;
+      };
+      if (!response.ok || !result.asset?.id || !result.url) {
+        setImageError(result.error ?? "Gambar gagal diunggah.");
+        return;
+      }
+      setFeaturedImageId(result.asset.id);
+      setUploadedImage({ url: result.url, originalName: result.asset.originalName });
+    } catch {
+      setImageError("Tidak dapat menghubungi layanan upload gambar.");
+    } finally {
+      setImageUploading(false);
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -123,13 +151,13 @@ export function ArticleEditorForm({
         <div>
           <p className="admin-form-eyebrow">ARTICLE MANAGEMENT</p>
           <h1 className="admin-title">{initial?.id ? "Edit artikel" : "Tulis artikel"}</h1>
-          <p className="admin-intro">Kelola satu artikel dalam Bahasa Indonesia dan Inggris.</p>
+          <p className="admin-intro">Artikel akan langsung diterbitkan saat tombol ditekan. Bahasa Inggris opsional.</p>
         </div>
         <div className="admin-editor-actions">
           <Link className="admin-button admin-button-secondary" href="/admin/articles">Batal</Link>
-          <button className="admin-button admin-button-primary" type="submit" disabled={pending}>
+          <button className="admin-button admin-button-primary" type="submit" disabled={pending || imageUploading}>
             {pending ? <LoaderCircle size={15} className="admin-login-spinner" /> : <Save size={15} />}
-            {pending ? "Menyimpan..." : "Simpan artikel"}
+            {pending ? "Menerbitkan..." : (initial?.id ? "Simpan & perbarui" : "Terbitkan artikel")}
           </button>
         </div>
       </div>
@@ -185,22 +213,41 @@ export function ArticleEditorForm({
               </select>
             </div>
 
-            <div className="admin-form-field">
-              <label htmlFor={"article-status-" + activeLocale}>Status {activeLocale === "id" ? "Indonesia" : "Inggris"}</label>
-              <select id={"article-status-" + activeLocale} className="admin-input" value={current.status} onChange={(event) => updateField("status", event.target.value as Status)}>
-                <option value="DRAFT">Draft</option>
-                <option value="PUBLISHED">Published</option>
-                <option value="ARCHIVED">Archived</option>
-              </select>
-            </div>
-
             <div className="admin-form-field admin-featured-image-field">
-              <label htmlFor="article-featured-image">Gambar utama</label>
-              <select id="article-featured-image" className="admin-input" value={featuredImageId} onChange={(event) => setFeaturedImageId(event.target.value)}>
+              <label htmlFor="article-featured-upload">Gambar utama artikel</label>
+              <input
+                id="article-featured-upload"
+                className="admin-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                disabled={imageUploading || pending}
+                onChange={(event) => {
+                  void handleFeaturedImageUpload(event.target.files?.[0] ?? null);
+                  event.currentTarget.value = "";
+                }}
+              />
+              <span className="admin-field-hint">Upload langsung di sini · JPEG, PNG, WebP, AVIF · maksimal 5 MB.</span>
+              {imageUploading ? <p className="admin-field-hint"><LoaderCircle size={14} className="admin-login-spinner" /> Mengunggah gambar...</p> : null}
+              {imageError ? <p className="admin-form-error" role="alert">{imageError}</p> : null}
+              {uploadedImage ? (
+                <div className="admin-featured-upload-preview">
+                  <Image src={uploadedImage.url} alt={translations.id.title || uploadedImage.originalName} width={640} height={360} unoptimized />
+                  <span>{uploadedImage.originalName} · siap dipakai</span>
+                </div>
+              ) : null}
+              <label htmlFor="article-existing-image">Atau pilih dari Media Library</label>
+              <select
+                id="article-existing-image"
+                className="admin-input"
+                value={featuredImageId}
+                onChange={(event) => {
+                  setFeaturedImageId(event.target.value);
+                  setUploadedImage(null);
+                }}
+              >
                 <option value="">Tanpa gambar utama</option>
                 {mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.originalName}</option>)}
               </select>
-              <span className="admin-field-hint">Unggah gambar melalui Media Library terlebih dahulu.</span>
             </div>
 
             <label className="admin-checkbox-row">
@@ -209,7 +256,7 @@ export function ArticleEditorForm({
             </label>
 
             <p className="admin-publish-hint">
-              Untuk menerbitkan artikel, lengkapi judul dan ringkasan kedua bahasa serta pilih status Published pada kedua tab.
+              Klik Terbitkan Artikel untuk langsung menayangkan konten. Judul, ringkasan, dan isi Bahasa Indonesia wajib; English opsional.
             </p>
           </div>
 
@@ -229,9 +276,9 @@ export function ArticleEditorForm({
 
       {error ? <p className="admin-form-error" role="alert">{error}</p> : null}
       <div className="admin-editor-bottom-actions">
-        <button className="admin-button admin-button-primary" type="submit" disabled={pending}>
+        <button className="admin-button admin-button-primary" type="submit" disabled={pending || imageUploading}>
           {pending ? <LoaderCircle size={15} className="admin-login-spinner" /> : <Check size={15} />}
-          {pending ? "Menyimpan..." : "Simpan artikel"}
+          {pending ? "Menerbitkan..." : (initial?.id ? "Simpan & perbarui" : "Terbitkan artikel")}
         </button>
       </div>
     </form>

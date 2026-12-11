@@ -1,6 +1,6 @@
  "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Image } from "@tiptap/extension-image";
@@ -36,6 +36,9 @@ export function RichTextEditor({
   onChange: (value: JSONContent) => void;
   placeholder: string;
 }) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -86,15 +89,27 @@ export function RichTextEditor({
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
   }
 
-  function insertImage() {
-    if (!editor) return;
-    const src = window.prompt("Masukkan path gambar dari Media Library, contoh: /media/nama-file.webp");
-    if (!src) return;
-    if (!/^\/media\/[a-f0-9-]{20,50}\.(?:jpe?g|png|webp|avif)$/i.test(src.trim())) {
-      window.alert("Gunakan path gambar yang berasal dari Media Library Asakai.");
-      return;
+  async function uploadInlineImage(file: File | null) {
+    if (!editor || !file) return;
+    setUploadingImage(true);
+    setUploadError("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      form.set("altText", file.name.slice(0, 220));
+      const response = await fetch("/api/admin/media", { method: "POST", body: form });
+      const result = await response.json() as { error?: string; url?: string };
+      if (!response.ok || !result.url) {
+        setUploadError(result.error ?? "Gambar gagal diunggah.");
+        return;
+      }
+      editor.chain().focus().setImage({ src: result.url, alt: file.name.slice(0, 220) }).run();
+    } catch {
+      setUploadError("Tidak dapat menghubungi layanan upload gambar.");
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    editor.chain().focus().setImage({ src: src.trim(), alt: "" }).run();
   }
 
   return (
@@ -111,13 +126,23 @@ export function RichTextEditor({
         <button type="button" title="Numbered list" aria-label="Numbered list" aria-pressed={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}><ListOrdered size={15} /></button>
         <button type="button" title="Block quote" aria-label="Block quote" aria-pressed={editor.isActive("blockquote")} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Quote size={15} /></button>
         <button type="button" title="Insert link" aria-label="Insert link" aria-pressed={editor.isActive("link")} onClick={setLink}><Link2 size={15} /></button>
-        <button type="button" title="Insert media image" aria-label="Insert media image" onClick={insertImage}><ImagePlus size={15} /></button>
+        <button type="button" title="Upload and insert image" aria-label="Upload and insert image" disabled={uploadingImage} onClick={() => fileInputRef.current?.click()}>
+          {uploadingImage ? <span className="admin-login-spinner">…</span> : <ImagePlus size={15} />}
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          hidden
+          onChange={(event) => void uploadInlineImage(event.target.files?.[0] ?? null)}
+        />
         <button type="button" title="Horizontal rule" aria-label="Horizontal rule" onClick={() => editor.chain().focus().setHorizontalRule().run()}><Minus size={15} /></button>
         <span className="rich-editor-divider" />
         <button type="button" title="Undo" aria-label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}><Undo2 size={15} /></button>
         <button type="button" title="Redo" aria-label="Redo" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}><Redo2 size={15} /></button>
       </div>
       <EditorContent editor={editor} />
+      {uploadError ? <p className="admin-form-error" role="alert">{uploadError}</p> : null}
       <div className="rich-editor-footer">
         <span>Editor visual · perubahan terlihat langsung</span>
         <span>Rich text</span>

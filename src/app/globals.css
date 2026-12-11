@@ -522,3 +522,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .admin-category-card-footer .admin-form-success { margin: 0; font-size: 9px; }
 @media (max-width: 850px) { .admin-category-grid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .admin-category-fields { grid-template-columns: 1fr; } }
+
+
+.admin-featured-upload-preview {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 0.75rem;
+  background: var(--admin-surface, #fff);
+}
+.admin-featured-upload-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+}
+.admin-featured-upload-preview span {
+  padding: 0 0.75rem 0.75rem;
+  color: var(--admin-muted, #6b7280);
+  font-size: 0.8125rem;
+}

@@ -4,16 +4,9 @@ import { getPrismaClient } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-function statusLabel(status: string | undefined) {
-  if (!status) return "Belum ada";
-  if (status === "PUBLISHED") return "Published";
-  if (status === "ARCHIVED") return "Archived";
-  return "Draft";
-}
-
 export default async function AdminArticlesPage() {
   const posts = await getPrismaClient().post.findMany({
-    where: { deletedAt: null },
+    where: { deletedAt: null, translations: { some: { status: "PUBLISHED" } } },
     include: {
       category: { include: { translations: true } },
       translations: true,
@@ -29,7 +22,7 @@ export default async function AdminArticlesPage() {
         <Link className="admin-button admin-button-primary" href="/admin/articles/new"><Plus size={15} /> Tulis artikel</Link>
       </div>
       <h1 className="admin-title">Artikel</h1>
-      <p className="admin-intro">Kelola artikel, terjemahan, status publikasi, dan referensi sumber.</p>
+      <p className="admin-intro">Semua artikel di sini sudah terbit. Buat artikel baru untuk langsung menayangkannya.</p>
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -48,8 +41,8 @@ export default async function AdminArticlesPage() {
                     <span className="admin-table-subtitle">{id?.slug || en?.slug || post.id}</span>
                   </td>
                   <td>{categoryId?.name || post.category.key}</td>
-                  <td><span className={"admin-status-pill " + (id?.status === "PUBLISHED" ? "published" : "draft")}>{statusLabel(id?.status)}</span></td>
-                  <td><span className={"admin-status-pill " + (en?.status === "PUBLISHED" ? "published" : "draft")}>{statusLabel(en?.status)}</span></td>
+                  <td><span className="admin-status-pill published">{id?.status === "PUBLISHED" ? "Terbit" : "—"}</span></td>
+                  <td><span className="admin-status-pill published">{en?.status === "PUBLISHED" ? "Terbit" : "—"}</span></td>
                   <td>{post.updatedAt.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
                   <td><Link className="admin-icon-link" href={"/admin/articles/" + post.id} aria-label="Edit artikel"><ExternalLink size={15} /></Link></td>
                 </tr>

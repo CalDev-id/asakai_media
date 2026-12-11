@@ -57,3 +57,9 @@ The temporary public staging hostname is https://asakaimedia.caldev.my.id via th
 - /robots.txt excludes /admin and /api from crawlers.
 - /sitemap.xml includes public locale/category/static pages and published database articles.
 - Sitemap canonical URLs use the temporary HTTPS staging hostname. Replace it with the production canonical hostname when the owner acquires/configures the final domain.
+
+## Editorial workflow
+
+- The CMS publishes on save; there is no draft workflow in the admin UI.
+- Indonesian title, excerpt, and body are required. English translation is optional.
+- Featured and inline article images can be uploaded directly through the authenticated media endpoint; files are validated and persisted in the media volume.

@@ -18,7 +18,6 @@ const translationSchema = z.object({
   excerpt: z.string().trim().max(360).default(""),
   seoTitle: z.string().trim().max(70).default(""),
   metaDescription: z.string().trim().max(180).default(""),
-  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
   contentJson: z.unknown(),
   sources: z.array(sourceSchema).max(20).default([]),
 });
@@ -67,14 +66,12 @@ export async function saveArticle(input: ArticleSaveInput) {
     return { ok: false as const, error: "Isi setidaknya satu judul artikel." };
   }
 
-  const publishing = entries.some((entry) => entry.value.status === "PUBLISHED");
-  if (publishing) {
-    const id = data.translations.id;
-    const en = data.translations.en;
-    if (!id?.title || !id.excerpt || !en?.title || !en.excerpt ||
-        id.status !== "PUBLISHED" || en.status !== "PUBLISHED") {
-      return { ok: false as const, error: "Lengkapi judul dan ringkasan kedua bahasa, lalu pilih Published pada tab Indonesia dan English." };
-    }
+  const idTranslation = data.translations.id;
+  if (!idTranslation?.title?.trim() || !idTranslation.excerpt?.trim()) {
+    return { ok: false as const, error: "Judul dan ringkasan Bahasa Indonesia wajib diisi sebelum artikel diterbitkan." };
+  }
+  if (data.translations.en?.title?.trim() && !data.translations.en.excerpt?.trim()) {
+    return { ok: false as const, error: "Jika mengisi versi English, ringkasannya juga wajib diisi." };
   }
 
   const prisma = getPrismaClient();
@@ -118,8 +115,8 @@ export async function saveArticle(input: ArticleSaveInput) {
         const contentJson = sanitizeTiptapDocument(translation.contentJson);
         const textContent = extractDocumentText(contentJson);
 
-        if (translation.status === "PUBLISHED" && textContent.length < 40) {
-          throw new Error("Artikel yang diterbitkan harus memiliki setidaknya 40 karakter isi.");
+        if (textContent.length < 40) {
+          throw new Error("Isi artikel minimal 40 karakter agar dapat langsung diterbitkan.");
         }
 
         const existingTranslation = await tx.postTranslation.findUnique({
@@ -127,9 +124,7 @@ export async function saveArticle(input: ArticleSaveInput) {
           select: { publishedAt: true },
         });
 
-        const publishedAt = translation.status === "PUBLISHED"
-          ? existingTranslation?.publishedAt ?? new Date()
-          : null;
+        const publishedAt = existingTranslation?.publishedAt ?? new Date();
 
         await tx.postTranslation.upsert({
           where: { postId_locale: { postId, locale: entry.locale } },
@@ -142,7 +137,7 @@ export async function saveArticle(input: ArticleSaveInput) {
             contentJson: contentJson as Prisma.InputJsonValue,
             seoTitle: translation.seoTitle || null,
             metaDescription: translation.metaDescription || null,
-            status: translation.status,
+            status: "PUBLISHED",
             isSample: false,
             sources: translation.sources as Prisma.InputJsonValue,
             publishedAt,
@@ -154,7 +149,7 @@ export async function saveArticle(input: ArticleSaveInput) {
             contentJson: contentJson as Prisma.InputJsonValue,
             seoTitle: translation.seoTitle || null,
             metaDescription: translation.metaDescription || null,
-            status: translation.status,
+            status: "PUBLISHED",
             isSample: false,
             sources: translation.sources as Prisma.InputJsonValue,
             publishedAt,

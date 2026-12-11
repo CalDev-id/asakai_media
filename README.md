@@ -88,3 +88,7 @@ The Admin sidebar includes a Kategori page for editing Indonesian and English ca
 - Public staging hostname: https://asakaimedia.caldev.my.id
 - The Cloudflare Tunnel public hostname routes to the loopback-only application origin at http://127.0.0.1:3004.
 - Canonical URL and Better Auth base URL are configured in /etc/asakai-media/asakai.env; never commit that file.
+
+## Editorial workflow
+
+The CMS uses direct publishing: a successful article submission publishes immediately. Indonesian is required; English is optional. The article form supports direct featured-image upload, and the rich-text toolbar uploads and inserts inline images. There is no draft workflow in the admin UI.
