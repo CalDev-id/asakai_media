@@ -51,38 +51,46 @@ function refreshArticlePaths(categoryKey: string) {
 }
 
 export async function saveArticle(input: ArticleSaveInput) {
+  // Keep auth outside the catch so an expired session still redirects to login.
   const admin = await requireSuperAdmin();
-  const parsed = articleSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false as const, error: "Data artikel tidak valid. Periksa kembali kolom yang wajib diisi." };
-  }
-
-  const data = parsed.data;
-  const entries = (["id", "en"] as const)
-    .map((locale) => ({ locale, value: data.translations[locale] }))
-    .filter((entry): entry is { locale: "id" | "en"; value: z.infer<typeof translationSchema> } => Boolean(entry.value?.title));
-
-  if (entries.length === 0) {
-    return { ok: false as const, error: "Isi setidaknya satu judul artikel." };
-  }
-
-  const idTranslation = data.translations.id;
-  if (!idTranslation?.title?.trim() || !idTranslation.excerpt?.trim()) {
-    return { ok: false as const, error: "Judul dan ringkasan Bahasa Indonesia wajib diisi sebelum artikel diterbitkan." };
-  }
-  if (data.translations.en?.title?.trim() && !data.translations.en.excerpt?.trim()) {
-    return { ok: false as const, error: "Jika mengisi versi English, ringkasannya juga wajib diisi." };
-  }
-
-  const prisma = getPrismaClient();
-  const category = await prisma.category.findUnique({ where: { key: data.categoryKey } });
-  if (!category) return { ok: false as const, error: "Kategori tidak ditemukan." };
-  if (data.featuredImageId) {
-    const media = await prisma.mediaAsset.findFirst({ where: { id: data.featuredImageId, deletedAt: null }, select: { id: true } });
-    if (!media) return { ok: false as const, error: "Gambar utama tidak ditemukan di Media Library." };
-  }
 
   try {
+    const parsed = articleSchema.safeParse(input);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return {
+        ok: false as const,
+        error: issue
+          ? `${issue.path.join(".") || "Data artikel"}: ${issue.message}`
+          : "Data artikel tidak valid. Periksa kembali kolom yang wajib diisi.",
+      };
+    }
+
+    const data = parsed.data;
+    const entries = (["id", "en"] as const)
+      .map((locale) => ({ locale, value: data.translations[locale] }))
+      .filter((entry): entry is { locale: "id" | "en"; value: z.infer<typeof translationSchema> } => Boolean(entry.value?.title?.trim()));
+
+    const idTranslation = data.translations.id;
+    if (!idTranslation?.title?.trim() || !idTranslation.excerpt?.trim()) {
+      return { ok: false as const, error: "Judul dan ringkasan Bahasa Indonesia wajib diisi sebelum artikel diterbitkan." };
+    }
+    if (data.translations.en?.title?.trim() && !data.translations.en.excerpt?.trim()) {
+      return { ok: false as const, error: "Jika mengisi versi English, ringkasannya juga wajib diisi." };
+    }
+
+    const prisma = getPrismaClient();
+    const category = await prisma.category.findUnique({ where: { key: data.categoryKey } });
+    if (!category) return { ok: false as const, error: "Kategori tidak ditemukan. Muat ulang halaman dan pilih kategori yang tersedia." };
+
+    if (data.featuredImageId) {
+      const media = await prisma.mediaAsset.findFirst({
+        where: { id: data.featuredImageId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!media) return { ok: false as const, error: "Gambar utama tidak ditemukan di Media Library. Upload ulang gambar tersebut." };
+    }
+
     const post = await prisma.$transaction(async (tx) => {
       let postId = data.id;
 
@@ -123,7 +131,6 @@ export async function saveArticle(input: ArticleSaveInput) {
           where: { postId_locale: { postId, locale: entry.locale } },
           select: { publishedAt: true },
         });
-
         const publishedAt = existingTranslation?.publishedAt ?? new Date();
 
         await tx.postTranslation.upsert({
@@ -177,12 +184,18 @@ export async function saveArticle(input: ArticleSaveInput) {
     refreshArticlePaths(data.categoryKey);
     return { ok: true as const, postId: post.id };
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Unique constraint")) {
-      return { ok: false as const, error: "Slug sudah digunakan pada bahasa tersebut. Gunakan slug lain." };
+    console.error("[CMS_SAVE_ARTICLE]", error);
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return { ok: false as const, error: "Slug sudah digunakan. Ubah kolom Slug URL, lalu terbitkan kembali." };
+      }
+      if (error.code === "P2003") {
+        return { ok: false as const, error: "Relasi kategori atau gambar tidak valid. Pilih ulang kategori dan gambar utama." };
+      }
     }
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "Artikel gagal disimpan.",
+      error: error instanceof Error ? error.message : "Artikel gagal disimpan karena kesalahan server.",
     };
   }
 }

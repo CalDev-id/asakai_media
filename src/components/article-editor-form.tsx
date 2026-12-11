@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { JSONContent } from "@tiptap/core";
-import { Check, Globe2, LoaderCircle, Save, Star } from "lucide-react";
+import { Globe2, LoaderCircle, Save, Star } from "lucide-react";
 import Image from "next/image";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { saveArticle, type ArticleSaveInput } from "@/app/(admin)/admin/articles/actions";
@@ -135,13 +135,18 @@ export function ArticleEditorForm({
     };
 
     startTransition(async () => {
-      const result = await saveArticle(payload);
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = await saveArticle(payload);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.replace("/admin/articles/" + result.postId);
+        router.refresh();
+      } catch (cause) {
+        console.error("[ARTICLE_EDITOR_SUBMIT]", cause);
+        setError("Permintaan ke server gagal. Salin dulu isi artikel, lalu muat ulang halaman dan coba lagi. Jika masih gagal, kirim pesan error yang tampil.");
       }
-      router.push("/admin/articles/" + result.postId);
-      router.refresh();
     });
   }
 
@@ -161,6 +166,8 @@ export function ArticleEditorForm({
           </button>
         </div>
       </div>
+
+      {error ? <p className="admin-form-error" role="alert" aria-live="assertive">{error}</p> : null}
 
       <div className="admin-editor-layout">
         <section className="admin-editor-main">
@@ -274,13 +281,6 @@ export function ArticleEditorForm({
         </aside>
       </div>
 
-      {error ? <p className="admin-form-error" role="alert">{error}</p> : null}
-      <div className="admin-editor-bottom-actions">
-        <button className="admin-button admin-button-primary" type="submit" disabled={pending || imageUploading}>
-          {pending ? <LoaderCircle size={15} className="admin-login-spinner" /> : <Check size={15} />}
-          {pending ? "Menerbitkan..." : (initial?.id ? "Simpan & perbarui" : "Terbitkan artikel")}
-        </button>
-      </div>
     </form>
   );
 }

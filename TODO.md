@@ -52,3 +52,10 @@
 
 - Direct publishing only: saving a new or edited article publishes it immediately. The admin editor has no Draft or Archived selector. Indonesian title, excerpt, and body are required; English translation is optional. Images can be uploaded in the article form as a featured image and from the rich-text toolbar for inline placement.
 - The previous temporary CMS test article was soft-deleted; no active draft should remain.
+
+## Direct publishing follow-up
+
+- [x] Keep a single publish button in the article editor.
+- [x] Surface server validation and database errors next to the editor toolbar; catch client submission failures.
+- [x] Map common Prisma slug/relation errors to actionable messages and log unexpected CMS save failures server-side.
+- [ ] Owner acceptance test: create and publish a real article after refreshing the editor to load the current Server Action bundle.
