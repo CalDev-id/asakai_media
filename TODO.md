@@ -71,6 +71,9 @@
 - [x] Add metadataBase from NEXT_PUBLIC_SITE_URL with the configured Asakai temporary HTTPS origin as build fallback; Next metadata warning no longer appears.
 - [x] Add visible error handling for article soft-delete and admin sign-out client actions.
 - [x] Run TypeScript, ESLint, and production Docker build successfully.
+- [x] Run full npm audit against the lockfile; zero dependency vulnerabilities reported.
+- [x] Scan tracked repository files for credential patterns; no credential files or real secret values found (matches were development placeholder URLs only).
+- [x] Verify public and admin-login responses include nosniff, frame denial, referrer policy, and restrictive permissions policy headers.
 - [x] Verify the owner-created test article was published through the admin UI, then soft-delete it after owner confirmation; its image remains accessible.
 - [x] Owner verified logout returns to /admin/login.
 - [ ] Owner browser acceptance remains for edit/update, delete button, and category save.
