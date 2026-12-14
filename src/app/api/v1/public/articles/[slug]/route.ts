@@ -43,7 +43,7 @@ export async function GET(
 
     return NextResponse.json(
       { article: normalizeArticle(article), related: related.map(normalizeArticle) },
-      { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (error) {
     console.error("[PUBLIC_ARTICLE_API]", error);
