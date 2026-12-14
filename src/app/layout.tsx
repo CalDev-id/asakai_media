@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-const metadataBase = new URL(configuredSiteUrl || "https://asakaimedia.caldev.my.id");
+const metadataBase = new URL(configuredSiteUrl || "https://asakai.id");
 const indexingEnabled = process.env.ASAKAI_INDEXING_ENABLED === "true";
 
 export const metadata: Metadata = {

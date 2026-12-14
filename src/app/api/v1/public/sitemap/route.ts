@@ -7,9 +7,11 @@ export async function GET() {
   const articles = await getPrismaClient().postTranslation.findMany({
     where: {
       status: "PUBLISHED",
+      isSample: false,
       post: { deletedAt: null },
     },
     select: {
+      postId: true,
       locale: true,
       slug: true,
       updatedAt: true,
@@ -26,6 +28,7 @@ export async function GET() {
   return NextResponse.json(
     {
       articles: articles.map((article) => ({
+        postId: article.postId,
         locale: article.locale,
         slug: article.slug,
         updatedAt: article.updatedAt,

@@ -42,7 +42,10 @@
 - [x] Restore drill passed in an isolated PostgreSQL 17 container: database restored successfully (5 categories, 4 media records, 2 posts, 2 translations); media archive extracted all 6 stored files.
 - [~] Encrypted off-host backup deferred by owner; GitHub protects source code only, not PostgreSQL/media. Local backup/restore remains active.
 - [x] Set up local Git repository, private GitHub remote, and push the initial main branch.
-- [x] Configure temporary hostname asakaimedia.caldev.my.id through the existing Cloudflare Tunnel; public HTTPS verified and origin remains loopback-only.
+- [x] Configure temporary staging hostname through the existing Cloudflare Tunnel; it is now a legacy rollback alias, not the target public domain.
+- [ ] Add media-api.asakai.id to the existing tunnel and verify the API/asset origin.
+- [ ] Switch Vercel API origin and Better Auth runtime base URL to media-api.asakai.id.
+- [ ] Remove the legacy caldev.my.id DNS hostname after successful production cutover and rollback-window approval.
 - [x] Owner browser login/logout acceptance; logout correctly redirects to /admin/login.
 - [ ] Owner browser acceptance for article edit/update and soft-delete button.
 - [ ] Complete production privacy/content/legal review before public launch.

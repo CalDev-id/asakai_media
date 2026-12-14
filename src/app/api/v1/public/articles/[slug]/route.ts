@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPublicArticle, getRelatedPublicArticles } from "@/lib/public-content";
+import { getPublicArticle, getPublicArticleAlternates, getRelatedPublicArticles } from "@/lib/public-content";
 import type { Locale } from "@/lib/site";
 
 export const runtime = "nodejs";
@@ -39,11 +39,14 @@ export async function GET(
   try {
     const article = await getPublicArticle(locale, slug);
     if (!article) return NextResponse.json({ error: "Artikel tidak ditemukan." }, { status: 404 });
-    const related = await getRelatedPublicArticles(locale, slug, article.categoryId);
+    const [related, alternates] = await Promise.all([
+      getRelatedPublicArticles(locale, slug, article.categoryId),
+      getPublicArticleAlternates(locale, slug),
+    ]);
 
     return NextResponse.json(
-      { article: normalizeArticle(article), related: related.map(normalizeArticle) },
-      { headers: { "Cache-Control": "no-store, max-age=0" } },
+      { article: normalizeArticle(article), related: related.map(normalizeArticle), alternates },
+      { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } },
     );
   } catch (error) {
     console.error("[PUBLIC_ARTICLE_API]", error);

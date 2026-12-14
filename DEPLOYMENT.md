@@ -22,9 +22,9 @@ The application origin remains reachable only on the host through 127.0.0.1:3004
 
 ## First administrator setup
 
-The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner must still verify their own login/logout through the public staging hostname.
+The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner should verify login/logout through https://asakai.id/media/login after the API-domain cutover.
 
-The temporary public staging hostname is https://asakaimedia.caldev.my.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly.
+The target public API hostname is https://media-api.asakai.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly. The former staging hostname remains only as a rollback alias until the Vercel frontend has been switched and verified.
 
 ## Staging acceptance notes
 
@@ -45,18 +45,20 @@ The temporary public staging hostname is https://asakaimedia.caldev.my.id via th
 - A restore drill on 2026-12-10 restored the dump into a disposable PostgreSQL database and matched core table counts.
 - These are local same-disk backups, not disaster recovery. The owner deferred off-host storage for now; GitHub protects source code only, not PostgreSQL or media. Treat loss of the server/disk as a remaining data-loss risk.
 
-## Temporary public hostname
+## API hostname and public routing
 
-- Hostname: https://asakaimedia.caldev.my.id
+- Target API hostname: https://media-api.asakai.id
 - Cloudflare Tunnel origin: http://127.0.0.1:3004 (HTTP on loopback; Cloudflare handles public HTTPS).
-- BETTER_AUTH_URL and NEXT_PUBLIC_SITE_URL are set in /etc/asakai-media/asakai.env.
-- Admin pages remain protected by Better Auth and are marked noindex. Public sign-up remains disabled.
+- Public editorial pages are served only by Vercel at https://asakai.id/media.
+- The backend Proxy redirects legacy UI routes to the new editorial pages while allowing API and media-asset paths.
+- BETTER_AUTH_URL=https://media-api.asakai.id and NEXT_PUBLIC_SITE_URL=https://asakai.id are set in /etc/asakai-media/asakai.env after the tunnel hostname is verified.
+- Retire the old staging DNS route only after login, article, upload, media, and Vercel cutover tests pass.
 
 ## SEO routes
 
-- /robots.txt excludes /admin and /api from crawlers.
-- /sitemap.xml includes public locale/category/static pages and published database articles.
-- Sitemap canonical URLs use the temporary HTTPS staging hostname. Replace it with the production canonical hostname when the owner acquires/configures the final domain.
+- https://asakai.id/robots.txt allows crawlers to read noindex login/admin pages and disallows internal /media/api/ endpoints.
+- https://asakai.id/sitemap.xml is the sole public sitemap and owns corporate/editorial canonical URLs and bilingual alternates.
+- The backend API host remains non-indexable; its robots and sitemap paths redirect to the corporate site.
 
 ## Editorial workflow
 

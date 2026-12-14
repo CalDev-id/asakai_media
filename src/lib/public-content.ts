@@ -151,16 +151,6 @@ export async function getPublicArticlesByCategory(
   categoryId: CategoryId,
 ): Promise<PublicArticle[]> {
   const prisma = getPrismaClient();
-  const publishedCount = await prisma.postTranslation.count({
-    where: {
-      locale,
-      status: "PUBLISHED",
-      post: { deletedAt: null },
-    },
-  });
-
-  if (publishedCount === 0) return getSamplePublicArticlesByCategory(locale, categoryId);
-
   const rows = await prisma.postTranslation.findMany({
     where: {
       locale,
@@ -174,6 +164,13 @@ export async function getPublicArticlesByCategory(
     orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
     take: 50,
   });
+
+  if (rows.length === 0) {
+    const publishedCount = await prisma.postTranslation.count({
+      where: { locale, status: "PUBLISHED", post: { deletedAt: null } },
+    });
+    return publishedCount === 0 ? getSamplePublicArticlesByCategory(locale, categoryId) : [];
+  }
 
   return rows
     .map((row) => mapDbArticle(row, locale))
@@ -210,16 +207,6 @@ export async function searchPublicArticles(locale: Locale, query: string): Promi
   if (!normalized) return [];
 
   const prisma = getPrismaClient();
-  const publishedCount = await prisma.postTranslation.count({
-    where: {
-      locale,
-      status: "PUBLISHED",
-      post: { deletedAt: null },
-    },
-  });
-
-  if (publishedCount === 0) return searchSamplePublicArticles(locale, normalized);
-
   const rows = await prisma.postTranslation.findMany({
     where: {
       locale,
@@ -235,9 +222,50 @@ export async function searchPublicArticles(locale: Locale, query: string): Promi
     take: 50,
   });
 
-  return rows
-    .map((row) => mapDbArticle(row, locale))
-    .filter((article): article is PublicArticle => article !== null);
+  if (rows.length > 0) {
+    return rows
+      .map((row) => mapDbArticle(row, locale))
+      .filter((article): article is PublicArticle => article !== null);
+  }
+
+  const publishedCount = await prisma.postTranslation.count({
+    where: { locale, status: "PUBLISHED", post: { deletedAt: null } },
+  });
+  return publishedCount === 0 ? searchSamplePublicArticles(locale, normalized) : [];
+}
+
+export async function getPublicArticleAlternates(
+  locale: Locale,
+  slug: string,
+): Promise<Partial<Record<Locale, string>>> {
+  const prisma = getPrismaClient();
+  const current = await prisma.postTranslation.findFirst({
+    where: {
+      locale,
+      slug,
+      status: "PUBLISHED",
+      isSample: false,
+      post: { deletedAt: null },
+    },
+    select: { postId: true },
+  });
+
+  if (!current) return {};
+
+  const translations = await prisma.postTranslation.findMany({
+    where: {
+      postId: current.postId,
+      status: "PUBLISHED",
+      isSample: false,
+      post: { deletedAt: null },
+    },
+    select: { locale: true, slug: true },
+  });
+
+  return Object.fromEntries(translations.map((translation) => [
+    translation.locale,
+    "https://asakai.id/media/" + translation.locale + "/article/" + encodeURIComponent(translation.slug) + "/",
+  ])) as Partial<Record<Locale, string>>;
 }
 
 export async function getRelatedPublicArticles(
@@ -245,8 +273,39 @@ export async function getRelatedPublicArticles(
   currentSlug: string,
   categoryId: CategoryId,
 ): Promise<PublicArticle[]> {
-  const all = await getPublicArticles(locale);
-  return all
+  const prisma = getPrismaClient();
+  const baseWhere = {
+    locale,
+    status: "PUBLISHED" as const,
+    slug: { not: currentSlug },
+  };
+
+  const sameCategoryRows = await prisma.postTranslation.findMany({
+    where: { ...baseWhere, post: { deletedAt: null, category: { key: categoryId } } },
+    include: includeForLocale(locale),
+    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
+    take: 2,
+  });
+  const sameCategory = sameCategoryRows
+    .map((row) => mapDbArticle(row, locale))
+    .filter((article): article is PublicArticle => article !== null);
+
+  if (sameCategory.length >= 2) return sameCategory.slice(0, 2);
+
+  const otherRows = await prisma.postTranslation.findMany({
+    where: { ...baseWhere, post: { deletedAt: null, category: { key: { not: categoryId } } } },
+    include: includeForLocale(locale),
+    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
+    take: 2 - sameCategory.length,
+  });
+  const other = otherRows
+    .map((row) => mapDbArticle(row, locale))
+    .filter((article): article is PublicArticle => article !== null);
+
+  if (sameCategory.length + other.length > 0) return [...sameCategory, ...other].slice(0, 2);
+
+  const samples = getSamplePublicArticles(locale);
+  return samples
     .filter((article) => article.slug !== currentSlug)
     .sort((a, b) => Number(b.categoryId === categoryId) - Number(a.categoryId === categoryId))
     .slice(0, 2);

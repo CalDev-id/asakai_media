@@ -41,8 +41,7 @@ Bilingual editorial publication and content management system for anime, manga, 
 - /[locale]/contact
 - /[locale]/privacy-policy
 - /[locale]/editorial-policy
-- /admin/login (noindex, not linked from public navigation)
-- /admin (protected Super Admin workspace)
+- Backend legacy admin routes are not public; the active Admin UI is served at https://asakai.id/media/admin
 - /admin/articles, /admin/articles/new, /admin/articles/[id]
 - /admin/media
 
@@ -54,14 +53,14 @@ Five bilingual evergreen sample articles are currently stored in src/lib/content
 
 Node.js is intentionally not installed on the HomeServer host. Run project commands through the Node 24 Docker image.
 
-The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. Public HTTPS staging is provided by the existing Cloudflare Tunnel at https://asakaimedia.caldev.my.id; the application port itself is not publicly bound. The latest image includes global security headers and private no-store behavior for admin/auth responses.
+The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. The target API hostname is https://media-api.asakai.id through the existing Cloudflare Tunnel; the application port remains loopback-only. The former staging hostname is retained only as a temporary rollback alias until the API cutover is accepted. The latest image includes global security headers and private no-store behavior for admin/auth responses.
 
 ## Security notes
 
 - No real credentials belong in this repository.
 - .env files are ignored by Git.
 - .env.example contains placeholders only.
-- Admin login is at /admin/login and is not linked from public navigation.
+- Admin login is at https://asakai.id/media/login and is not linked from public navigation.
 - Public sign-up is disabled; the admin workspace requires a server-validated Super Admin session.
 - The initial Super Admin account is bootstrapped; password reset uses the secure interactive terminal script.
 - PostgreSQL is connected through the dedicated asakai_media role.
@@ -83,11 +82,13 @@ Do not put the password in a command, environment variable, or chat message. Pub
 
 The Admin sidebar includes a Kategori page for editing Indonesian and English category names/descriptions. The five seeded category keys remain fixed in V1 to preserve existing routes and article relations.
 
-## Temporary deployment URL
+## API deployment URL
 
-- Public staging hostname: https://asakaimedia.caldev.my.id
-- The Cloudflare Tunnel public hostname routes to the loopback-only application origin at http://127.0.0.1:3004.
-- Canonical URL and Better Auth base URL are configured in /etc/asakai-media/asakai.env; never commit that file.
+- Target API hostname: https://media-api.asakai.id
+- The Cloudflare Tunnel public hostname routes to the loopback-only API origin at http://127.0.0.1:3004.
+- The public editorial website is hosted at https://asakai.id/media; the backend hostname is not a public CMS website.
+- BETTER_AUTH_URL and NEXT_PUBLIC_SITE_URL are configured in /etc/asakai-media/asakai.env; never commit that file.
+- The legacy staging hostname is retained temporarily for rollback and must be removed only after the new API hostname and Vercel integration pass acceptance.
 
 ## Editorial workflow
 
@@ -99,6 +100,4 @@ The initial lightweight staging benchmark was captured on 11 December 2026: 100 
 
 ## Search indexing and launch gate
 
-Search indexing is disabled by default. The staging site sends X-Robots-Tag: noindex, nofollow, publishes matching page-level robots metadata, and does not advertise or populate a sitemap. This keeps the temporary staging hostname out of search results while still allowing browser review.
-
-Before an approved public launch, set ASAKAI_INDEXING_ENABLED=true in the runtime environment file and also pass the same variable to the Docker build environment, then rebuild/redeploy. Do not enable indexing until the official domain, contact details, privacy policy, and editorial content have been reviewed.
+The NUC backend remains non-indexable and is not the public editorial website. Public indexing, canonical URLs, hreflang, and the sitemap are managed by the Vercel frontend at asakai.id. Keep ASAKAI_INDEXING_ENABLED=false on the backend; do not enable indexing on media-api.asakai.id.

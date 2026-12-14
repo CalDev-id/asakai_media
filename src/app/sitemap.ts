@@ -36,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await prisma.postTranslation.findMany({
     where: {
       status: "PUBLISHED",
+      isSample: false,
       post: { deletedAt: null },
     },
     select: {
