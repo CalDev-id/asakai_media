@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getPrismaClient } from "@/lib/prisma";
-import { requireSuperAdmin } from "@/lib/auth-server";
+import { requireAdmin } from "@/lib/auth-server";
 
 const categorySchema = z.object({
   id: z.string().min(1).max(40),
@@ -15,7 +15,7 @@ const categorySchema = z.object({
 });
 
 export async function updateCategory(input: unknown) {
-  const admin = await requireSuperAdmin();
+  const admin = await requireAdmin();
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: "Data kategori tidak valid. Periksa nama dan deskripsi." };
 

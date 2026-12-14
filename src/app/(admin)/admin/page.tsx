@@ -2,11 +2,11 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { ArrowRight, BookOpen, FileImage, FileText, Globe2 } from "lucide-react";
-import { requireSuperAdmin } from "@/lib/auth-server";
+import { requireAdmin } from "@/lib/auth-server";
 import { getPrismaClient } from "@/lib/prisma";
 
 export default async function AdminFoundationPage() {
-  const { user } = await requireSuperAdmin();
+  const { user } = await requireAdmin();
   const prisma = getPrismaClient();
 
   const [postsCount, publishedCount, draftCount, mediaCount, recentPosts] = await Promise.all([
@@ -26,7 +26,7 @@ export default async function AdminFoundationPage() {
     <>
       <div className="admin-topline">
         <span className="admin-breadcrumb">Workspace / Overview</span>
-        <span className="admin-status">Super Admin</span>
+        <span className="admin-status">{user.role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}</span>
       </div>
 
       <h1 className="admin-title">Selamat datang, {user.name}.</h1>

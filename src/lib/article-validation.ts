@@ -35,7 +35,7 @@ function safeHref(value: unknown): string | null {
 
 function safeMediaSrc(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  return /^\/media\/[a-f0-9-]{20,50}\.(?:jpe?g|png|webp|avif)$/i.test(value) ? value : null;
+  return /^\/media\/(?:assets\/)?[a-f0-9-]{20,50}\.(?:jpe?g|png|webp|avif)$/i.test(value) ? value : null;
 }
 
 export type SanitizedDocument = {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AdminSidebar } from "@/components/admin-sidebar";
-import { requireSuperAdmin } from "@/lib/auth-server";
+import { requireAdmin } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireSuperAdmin();
+  await requireAdmin();
 
   return (
     <div className="admin-shell">

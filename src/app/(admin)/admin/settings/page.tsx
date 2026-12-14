@@ -1,17 +1,17 @@
 import { KeyRound } from "lucide-react";
 import { ChangePasswordForm } from "@/components/change-password-form";
-import { requireSuperAdmin } from "@/lib/auth-server";
+import { requireAdmin } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const { user } = await requireSuperAdmin();
+  const { user } = await requireAdmin();
 
   return (
     <>
       <div className="admin-topline">
         <span className="admin-breadcrumb">Workspace / Pengaturan</span>
-        <span className="admin-status">Super Admin</span>
+        <span className="admin-status">{user.role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}</span>
       </div>
       <h1 className="admin-title">Pengaturan akun</h1>
       <p className="admin-intro">Kelola keamanan akun administrator Asakai Media.</p>
@@ -21,7 +21,7 @@ export default async function AdminSettingsPage() {
         <div>
           <strong>{user.name}</strong>
           <span>{user.email}</span>
-          <small><KeyRound size={12} /> Super Administrator</small>
+          <small><KeyRound size={12} /> {user.role === "SUPER_ADMIN" ? "Super Administrator" : "Administrator"}</small>
         </div>
       </section>
 

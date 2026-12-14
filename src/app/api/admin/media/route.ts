@@ -3,7 +3,7 @@ import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
-import { getSuperAdmin } from "@/lib/auth-server";
+import { getAdmin } from "@/lib/auth-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ function detectImage(buffer: Buffer): { mimeType: string; extension: string } | 
 }
 
 export async function POST(request: Request) {
-  const admin = await getSuperAdmin();
+  const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   let file: File;

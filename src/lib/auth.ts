@@ -10,11 +10,20 @@ function createAuthInstance() {
 
   const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
   const secureCookies = baseURL.startsWith("https://");
+  const configuredOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const trustedOrigins = Array.from(new Set([
+    new URL(baseURL).origin,
+    "https://asakai.id",
+    ...configuredOrigins,
+  ]));
 
   return betterAuth({
     appName: "Asakai Media",
     baseURL,
-    trustedOrigins: [baseURL],
+    trustedOrigins,
     secret,
     database: prismaAdapter(getPrismaClient(), {
       provider: "postgresql",
