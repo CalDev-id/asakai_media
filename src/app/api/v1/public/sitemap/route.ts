@@ -13,13 +13,25 @@ export async function GET() {
       locale: true,
       slug: true,
       updatedAt: true,
+      post: {
+        select: {
+          category: { select: { key: true } },
+        },
+      },
     },
     orderBy: { updatedAt: "desc" },
     take: 5000,
   });
 
   return NextResponse.json(
-    { articles },
+    {
+      articles: articles.map((article) => ({
+        locale: article.locale,
+        slug: article.slug,
+        updatedAt: article.updatedAt,
+        categoryKey: article.post.category.key,
+      })),
+    },
     { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1800" } },
   );
 }
