@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { open } from "node:fs/promises";
+import { Readable } from "node:stream";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
@@ -26,19 +27,36 @@ export async function GET(
   const storageDir = process.env.MEDIA_STORAGE_DIR ?? "/data/media";
   const filePath = path.join(/*turbopackIgnore: true*/ storageDir, storageKey);
 
+  let fileHandle: Awaited<ReturnType<typeof open>> | undefined;
+
   try {
-    const buffer = await readFile(/*turbopackIgnore: true*/ filePath);
-    return new NextResponse(new Uint8Array(buffer), {
-      status: 200,
-      headers: {
-        "Content-Type": asset.mimeType,
-        "Content-Length": String(buffer.length),
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-        "Cross-Origin-Resource-Policy": "same-site",
+    fileHandle = await open(/*turbopackIgnore: true*/ filePath, "r");
+    const fileInfo = await fileHandle.stat();
+
+    if (!fileInfo.isFile()) {
+      await fileHandle.close();
+      fileHandle = undefined;
+      return new NextResponse("Not found", { status: 404 });
+    }
+
+    const fileStream = fileHandle.createReadStream();
+    fileHandle = undefined;
+
+    return new Response(
+      Readable.toWeb(fileStream) as ReadableStream<Uint8Array>,
+      {
+        status: 200,
+        headers: {
+          "Content-Type": asset.mimeType,
+          "Content-Length": String(fileInfo.size),
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+          "Cross-Origin-Resource-Policy": "same-site",
+        },
       },
-    });
+    );
   } catch {
+    await fileHandle?.close().catch(() => undefined);
     return new NextResponse("Not found", { status: 404 });
   }
 }
