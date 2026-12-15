@@ -2,9 +2,9 @@
 
 ## Current status
 
-The Compose image has been built and the staging service asakai-media-web is running and healthy on loopback port 3004. It uses the existing PostgreSQL database, non-root UID 1001, a read-only root filesystem, and the configured resource limits.
+The Compose image has been built and the Asakai Media API service asakai-media-web is running and healthy on loopback port 3004. It uses the existing PostgreSQL database, non-root UID 1001, a read-only root filesystem, and the configured resource limits.
 
-## Staging configuration
+## NUC API configuration
 
 - Project: /home/caldev/projects/asakai_media (legacy compatibility symlink: /srv/asakai-media)
 - Compose service: web
@@ -22,18 +22,18 @@ The application origin remains reachable only on the host through 127.0.0.1:3004
 
 ## First administrator setup
 
-The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner should verify login/logout through https://asakai.id/media/login after the API-domain cutover.
+The real Super Admin account has been bootstrapped and its password was reset using the interactive terminal script. Public sign-up remains disabled. The owner has accessed the admin workspace through https://asakai.id/media/login; recheck logout during the next authenticated acceptance pass.
 
-The target public API hostname is https://media-api.asakai.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly. The former staging hostname remains only as a rollback alias until the Vercel frontend has been switched and verified.
+The public API hostname is https://media-api.asakai.id via the existing Cloudflare Tunnel. The origin remains loopback-only at http://127.0.0.1:3004; do not publish the host port directly. The legacy UI hostnames media.asakai.id and asakaimedia.caldev.my.id have been removed from the Tunnel and DNS after the Vercel frontend cutover.
 
-## Staging acceptance notes
+## Historical staging acceptance notes
 
 - A temporary Super Admin was created through Better Auth for isolated acceptance testing, then deleted with its sessions.
 - Protected admin pages returned HTTP 200 when authenticated and redirected unauthenticated requests to the admin login page.
 - Authenticated image upload returned HTTP 201; the stored image was served successfully and then removed.
 - Unauthenticated image upload returned HTTP 401.
 - Bilingual article create/update/soft-delete and category translation update were verified inside rollback-only database transactions; no test content was retained.
-- Remaining: exercise the actual article/category server actions and media deletion from the admin UI, and verify the owner's own login/logout. The public hostname is staging only; complete privacy/content/legal review before a production launch.
+- Remaining: exercise the actual article/category server actions and media deletion from the admin UI, and recheck the owner's logout flow. The public frontend is now on asakai.id/media; complete privacy/content/legal review before expanding the editorial launch.
 
 ## Backup and recovery
 
@@ -52,7 +52,7 @@ The target public API hostname is https://media-api.asakai.id via the existing C
 - Public editorial pages are served only by Vercel at https://asakai.id/media.
 - The backend Proxy redirects legacy UI routes to the new editorial pages while allowing API and media-asset paths.
 - BETTER_AUTH_URL=https://media-api.asakai.id and NEXT_PUBLIC_SITE_URL=https://asakai.id are set in /etc/asakai-media/asakai.env after the tunnel hostname is verified.
-- Retire the old staging DNS route only after login, article, upload, media, and Vercel cutover tests pass.
+- The old UI DNS routes have been retired after the API and Vercel cutover. Do not recreate them; keep media-api.asakai.id as the only published backend hostname.
 
 ## SEO routes
 

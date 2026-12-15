@@ -8,8 +8,8 @@ Bilingual editorial publication and content management system for anime, manga, 
 - Phase 1 — Foundation: completed and verified.
 - Phase 2 — Public website: completed and verified.
 - Phase 3 — Database and data layer: completed and verified.
-- Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD checks passed. Owner browser login/logout are verified; final article image/create/edit/delete acceptance remains.
-- Phase 5 — SEO and production preparation: in progress; local backup/restore and temporary HTTPS hostname validated. Staging search indexing is disabled by default. Off-host backup is deferred; verified contact details and production privacy/content/legal review remain.
+- Phase 4 — Authentication and CMS: implementation complete; isolated login, protected-route, media upload, and database CRUD checks passed. Owner browser login is verified; logout and final article image/create/edit/delete acceptance remain.
+- Phase 5 — Production preparation: the API-domain cutover to media-api.asakai.id is complete and public editorial pages run at asakai.id/media. Local backup/restore is verified; encrypted off-host backup remains deferred, and contact/privacy/content/legal review remains. Public SEO is managed in the separate Asakai.id SEO workstream.
 - Phase 6 — Resource benchmark and public browser smoke: initial 100-request HTTPS baseline and public route checks passed; authenticated owner acceptance for article create/edit/delete remains. See BENCHMARK-BASELINE.md.
 
 ## Stack
@@ -47,13 +47,13 @@ Bilingual editorial publication and content management system for anime, manga, 
 
 ## Content preview
 
-Five bilingual evergreen sample articles are currently stored in src/lib/content.ts. Each sample is visibly labelled as sample content and not real-world news. Published content is read from PostgreSQL; clearly labelled sample articles remain as a fallback until real posts are published. Contact and privacy pages are initial drafts and must be reviewed before public launch.
+Five bilingual evergreen sample articles are currently stored in src/lib/content.ts. Each sample is visibly labelled as sample content and not real-world news. Published content is read from PostgreSQL; clearly labelled sample articles remain as a fallback until real posts are published. In the 2026-12-15 read-only audit, PostgreSQL contained 3 Post records and 3 translations, but all parent posts had deletedAt set; the public Indonesian and English listings therefore use the labelled sample fallback. No database records were changed during recovery. Contact and privacy pages are initial drafts and must be reviewed before public launch.
 
 ## Build and checks
 
 Node.js is intentionally not installed on the HomeServer host. Run project commands through the Node 24 Docker image.
 
-The project is version-controlled in the private GitHub repository CalDev-id/asakai_media on branch main. The current Compose image is built as asakai-media-web:latest. The staging service is running and healthy on 127.0.0.1:3004, loopback-only. The target API hostname is https://media-api.asakai.id through the existing Cloudflare Tunnel; the application port remains loopback-only. The former staging hostname is retained only as a temporary rollback alias until the API cutover is accepted. The latest image includes global security headers and private no-store behavior for admin/auth responses.
+The project is version-controlled in the private GitHub repository CalDev-id/asakai_media. The current Compose image is built as asakai-media-web:latest. The NUC API service is running and healthy on 127.0.0.1:3004, loopback-only. The public API hostname is https://media-api.asakai.id through the existing Cloudflare Tunnel; the application port remains loopback-only. The legacy UI hostnames media.asakai.id and asakaimedia.caldev.my.id have been retired from Cloudflare Tunnel and DNS. Only the API hostname remains published. The image includes global security headers and private no-store behavior for admin/auth responses.
 
 ## Security notes
 
@@ -88,7 +88,7 @@ The Admin sidebar includes a Kategori page for editing Indonesian and English ca
 - The Cloudflare Tunnel public hostname routes to the loopback-only API origin at http://127.0.0.1:3004.
 - The public editorial website is hosted at https://asakai.id/media; the backend hostname is not a public CMS website.
 - BETTER_AUTH_URL and NEXT_PUBLIC_SITE_URL are configured in /etc/asakai-media/asakai.env; never commit that file.
-- The legacy staging hostname is retained temporarily for rollback and must be removed only after the new API hostname and Vercel integration pass acceptance.
+- Legacy UI hostnames media.asakai.id and asakaimedia.caldev.my.id are retired from Cloudflare Tunnel and DNS. Do not recreate them; media-api.asakai.id is the only published backend hostname.
 
 ## Editorial workflow
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const MAIN_ORIGIN = "https://asakai.id";
-const API_HOSTS = new Set(["media-api.asakai.id", "asakaimedia.caldev.my.id"]);
+const API_HOSTS = new Set(["media-api.asakai.id"]);
 
 function legacyDestination(pathname: string): string {
   if (pathname === "/robots.txt") return "/robots.txt";
