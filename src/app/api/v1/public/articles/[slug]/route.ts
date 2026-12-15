@@ -45,7 +45,14 @@ export async function GET(
     ]);
 
     return NextResponse.json(
-      { article: normalizeArticle(article), related: related.map(normalizeArticle), alternates },
+      {
+        article: normalizeArticle(article),
+        related: related.map((item) => ({
+          ...item,
+          featuredImageUrl: normalizeMediaPath(item.featuredImageUrl) as string | undefined,
+        })),
+        alternates,
+      },
       { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } },
     );
   } catch (error) {

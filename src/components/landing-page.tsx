@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Compass } from "lucide-react";
 import { ArticleCard } from "@/components/article-card";
-import type { PublicArticle } from "@/lib/content";
+import type { PublicArticleSummary } from "@/lib/content";
 import { categories, type Locale } from "@/lib/site";
 
 const copy = {
@@ -45,7 +45,7 @@ export function LandingPage({
   articles,
 }: {
   locale: Locale;
-  articles: PublicArticle[];
+  articles: PublicArticleSummary[];
 }) {
   const t = copy[locale];
   const featured = articles.find((article) => article.featured) ?? articles[0];

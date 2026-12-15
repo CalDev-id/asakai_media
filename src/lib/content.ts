@@ -350,6 +350,21 @@ export type PublicArticle = {
   authorName: string;
 };
 
+export type PublicArticleSummary = Pick<
+  PublicArticle,
+  | "slug"
+  | "categoryId"
+  | "categoryName"
+  | "readMinutes"
+  | "symbol"
+  | "featured"
+  | "title"
+  | "excerpt"
+  | "featuredImageUrl"
+  | "featuredImageAlt"
+  | "isSample"
+>;
+
 const sampleSymbols: Record<CategoryId, string> = {
   anime: "ア",
   manga: "漫",

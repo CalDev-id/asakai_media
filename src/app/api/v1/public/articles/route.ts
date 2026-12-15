@@ -14,22 +14,10 @@ function normalizeMediaPath(value: unknown): unknown {
   return value.replace(/^\/media\/(?=[a-f0-9-]{20,50}\.(?:jpe?g|png|webp|avif)$)/i, "/media/assets/");
 }
 
-function normalizeContent(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(normalizeContent);
-  if (!value || typeof value !== "object") return value;
-  const record = value as Record<string, unknown>;
-  const output: Record<string, unknown> = {};
-  for (const [key, child] of Object.entries(record)) {
-    output[key] = key === "src" ? normalizeMediaPath(child) : normalizeContent(child);
-  }
-  return output;
-}
-
-function normalizeArticle<T extends { featuredImageUrl?: string; contentJson?: unknown }>(article: T): T {
+function normalizeSummary<T extends { featuredImageUrl?: string }>(article: T): T {
   return {
     ...article,
     featuredImageUrl: normalizeMediaPath(article.featuredImageUrl) as string | undefined,
-    contentJson: normalizeContent(article.contentJson),
   };
 }
 
@@ -38,6 +26,11 @@ export async function GET(request: Request) {
   const locale: Locale = url.searchParams.get("locale") === "en" ? "en" : "id";
   const categoryValue = url.searchParams.get("category");
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
+  const requestedLimit = Number(url.searchParams.get("limit"));
+  const defaultLimit = query ? 20 : 50;
+  const limit = Number.isInteger(requestedLimit) && requestedLimit > 0
+    ? Math.min(50, requestedLimit)
+    : defaultLimit;
 
   if (categoryValue && !categories.some((category) => category.id === categoryValue)) {
     return NextResponse.json({ error: "Kategori tidak valid." }, { status: 400 });
@@ -45,13 +38,13 @@ export async function GET(request: Request) {
 
   try {
     const articles = query
-      ? await searchPublicArticles(locale, query)
+      ? await searchPublicArticles(locale, query, limit)
       : categoryValue
-        ? await getPublicArticlesByCategory(locale, categoryValue as CategoryId)
-        : await getPublicArticles(locale);
+        ? await getPublicArticlesByCategory(locale, categoryValue as CategoryId, limit)
+        : await getPublicArticles(locale, limit);
 
     return NextResponse.json(
-      { articles: articles.map(normalizeArticle) },
+      { articles: articles.map(normalizeSummary) },
       { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } },
     );
   } catch (error) {

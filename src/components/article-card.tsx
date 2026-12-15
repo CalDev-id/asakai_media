@@ -1,14 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import type { PublicArticle } from "@/lib/content";
+import type { PublicArticleSummary } from "@/lib/content";
 import type { Locale } from "@/lib/site";
 
 export function ArticleCard({
   article,
   locale,
 }: {
-  article: PublicArticle;
+  article: PublicArticleSummary;
   locale: Locale;
 }) {
   const previewLabel = locale === "id" ? "Contoh konten" : "Sample content";
