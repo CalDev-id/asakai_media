@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_REQUEST_SIZE = MAX_FILE_SIZE + 64 * 1024;
 
 function detectImage(buffer: Buffer): { mimeType: string; extension: string } | null {
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
@@ -30,6 +31,11 @@ function detectImage(buffer: Buffer): { mimeType: string; extension: string } | 
 export async function POST(request: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const declaredContentLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredContentLength) && declaredContentLength > MAX_REQUEST_SIZE) {
+    return NextResponse.json({ error: "Ukuran permintaan upload melebihi batas 5 MB." }, { status: 413 });
+  }
 
   let file: File;
   let altText = "";
