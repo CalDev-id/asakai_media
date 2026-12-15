@@ -22,6 +22,7 @@ const articleSchema = z.object({
   id: z.string().min(10).max(40).optional(),
   categoryKey: z.enum(["anime", "manga", "gaming", "vtuber", "culture"]),
   isFeatured: z.boolean().default(false),
+  isNews: z.boolean().optional(),
   featuredImageId: z.string().max(40).nullable().optional(),
   translations: z.object({
     id: translationSchema.optional(),
@@ -83,7 +84,7 @@ export async function saveArticleRecord(actorId: string, input: unknown) {
         if (!existing) throw new Error("Artikel tidak ditemukan atau sudah dihapus.");
         await tx.post.update({
           where: { id: postId },
-          data: { categoryId: category.id, isFeatured: data.isFeatured, featuredImageId: data.featuredImageId || null },
+          data: { categoryId: category.id, isFeatured: data.isFeatured, ...(data.isNews === undefined ? {} : { isNews: data.isNews }), featuredImageId: data.featuredImageId || null },
         });
       } else {
         const created = await tx.post.create({
@@ -91,6 +92,7 @@ export async function saveArticleRecord(actorId: string, input: unknown) {
             authorId: actorId,
             categoryId: category.id,
             isFeatured: data.isFeatured,
+            isNews: data.isNews ?? false,
             featuredImageId: data.featuredImageId || null,
           },
           select: { id: true },

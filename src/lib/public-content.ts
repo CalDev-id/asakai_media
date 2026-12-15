@@ -18,6 +18,7 @@ type DbArticleRow = {
   post: {
     isFeatured: boolean;
     author: { name: string };
+    isNews: boolean;
     category: {
       key: string;
       translations: { name: string }[];
@@ -108,6 +109,7 @@ function mapDbArticle(row: DbArticleRow, locale: Locale): PublicArticle | null {
     isSample: row.isSample,
     sources: parseSources(row.sources),
     authorName: row.post.author.name,
+    isNews: row.post.isNews,
     publishedAt: row.publishedAt?.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

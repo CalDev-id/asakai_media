@@ -348,6 +348,7 @@ export type PublicArticle = {
   isSample: boolean;
   sources: ArticleSource[];
   authorName: string;
+  isNews?: boolean;
   publishedAt?: string;
   updatedAt?: string;
 };

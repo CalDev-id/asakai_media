@@ -151,6 +151,7 @@ model Post {
   categoryId      String
   featuredImageId String?
   isFeatured      Boolean  @default(false)
+  isNews          Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   deletedAt       DateTime?

@@ -86,6 +86,7 @@ export async function GET(
         id: post.id,
         categoryKey: post.category.key,
         isFeatured: post.isFeatured,
+        isNews: post.isNews,
         featuredImageId: post.featuredImageId,
         featuredImage: post.featuredImage ? {
           url: "/media/assets/" + post.featuredImage.storageKey,
