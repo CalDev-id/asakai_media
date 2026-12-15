@@ -348,6 +348,8 @@ export type PublicArticle = {
   isSample: boolean;
   sources: ArticleSource[];
   authorName: string;
+  publishedAt?: string;
+  updatedAt?: string;
 };
 
 export type PublicArticleSummary = Pick<

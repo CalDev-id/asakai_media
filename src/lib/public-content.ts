@@ -13,6 +13,8 @@ type DbArticleRow = {
   contentJson: unknown;
   isSample: boolean;
   sources: unknown;
+  publishedAt: Date | null;
+  updatedAt: Date;
   post: {
     isFeatured: boolean;
     author: { name: string };
@@ -106,6 +108,8 @@ function mapDbArticle(row: DbArticleRow, locale: Locale): PublicArticle | null {
     isSample: row.isSample,
     sources: parseSources(row.sources),
     authorName: row.post.author.name,
+    publishedAt: row.publishedAt?.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
