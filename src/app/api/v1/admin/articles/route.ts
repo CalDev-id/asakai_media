@@ -11,9 +11,19 @@ export async function GET(request: Request) {
 
   const posts = await getPrismaClient().post.findMany({
     where: { deletedAt: null, translations: { some: { status: "PUBLISHED" } } },
-    include: {
-      category: { include: { translations: true } },
-      translations: true,
+    select: {
+      id: true,
+      isFeatured: true,
+      updatedAt: true,
+      category: {
+        select: {
+          key: true,
+          translations: { select: { locale: true, name: true } },
+        },
+      },
+      translations: {
+        select: { locale: true, title: true, slug: true, status: true },
+      },
     },
     orderBy: { updatedAt: "desc" },
     take: 100,
