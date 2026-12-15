@@ -25,7 +25,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/api/auth/:path*",
+        source: "/api/v1/admin/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
+        source: "/api/:scope(admin|auth)/:path*",
         headers: [
           { key: "Cache-Control", value: "no-store" },
         ],

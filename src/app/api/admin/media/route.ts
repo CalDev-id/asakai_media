@@ -3,7 +3,8 @@ import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
-import { getAdmin } from "@/lib/auth-server";
+import { authorizeApiAdmin } from "@/lib/api-auth";
+import { readBoundedBody, RequestTooLarge } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,12 +30,11 @@ function detectImage(buffer: Buffer): { mimeType: string; extension: string } | 
 }
 
 export async function POST(request: Request) {
-  const admin = await getAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const declaredContentLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredContentLength) && declaredContentLength > MAX_REQUEST_SIZE) {
-    return NextResponse.json({ error: "Ukuran permintaan upload melebihi batas 5 MB." }, { status: 413 });
+  const auth = await authorizeApiAdmin(request);
+  if (auth.response) return auth.response;
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^multipart\/form-data(?:;|$)/i.test(contentType)) {
+    return NextResponse.json({ error: "Form upload tidak valid." }, { status: 415 });
   }
 
   let file: File;
@@ -43,16 +43,20 @@ export async function POST(request: Request) {
   let attribution = "";
 
   try {
-    const form = await request.formData();
+    const body = await readBoundedBody(request, MAX_REQUEST_SIZE);
+    const form = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
     const value = form.get("file");
-    if (!(value instanceof File)) {
+    if (!(value instanceof File) || form.getAll("file").length !== 1) {
       return NextResponse.json({ error: "Pilih satu file gambar." }, { status: 400 });
     }
     file = value;
     altText = String(form.get("altText") ?? "").trim();
     caption = String(form.get("caption") ?? "").trim();
     attribution = String(form.get("attribution") ?? "").trim();
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestTooLarge) {
+      return NextResponse.json({ error: "Ukuran permintaan upload melebihi batas 5 MB." }, { status: 413 });
+    }
     return NextResponse.json({ error: "Form upload tidak valid." }, { status: 400 });
   }
 
@@ -88,7 +92,7 @@ export async function POST(request: Request) {
         altText: altText || null,
         caption: caption || null,
         attribution: attribution || null,
-        createdById: admin.user.id,
+        createdById: auth.user.id,
       },
       select: {
         id: true,

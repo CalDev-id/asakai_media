@@ -3,6 +3,13 @@ import { getAuth } from "@/lib/auth";
 import { getPrismaClient } from "@/lib/prisma";
 
 export async function authorizeApiAdmin(request: Request, superAdminOnly = false) {
+  const safeMethod = ["GET", "HEAD", "OPTIONS"].includes(request.method);
+  if (!safeMethod && request.headers.get("sec-fetch-site") === "cross-site") {
+    return {
+      user: null,
+      response: NextResponse.json({ error: "Permintaan lintas situs ditolak." }, { status: 403, headers: { "Cache-Control": "private, no-store" } }),
+    };
+  }
   const requestOrigin = request.headers.get("origin");
   if (requestOrigin) {
     let normalizedOrigin: string;
