@@ -190,20 +190,23 @@ export async function deleteArticleRecord(actorId: string, id: string) {
   });
   if (!post) return { ok: false as const, error: "Artikel tidak ditemukan." };
 
-  await prisma.$transaction([
-    prisma.post.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-    }),
-    prisma.auditLog.create({
+  await prisma.$transaction(async (tx) => {
+    // PostTranslation and PostTag rows are removed by their database
+    // ON DELETE CASCADE constraints. The featured media asset is retained.
+    await tx.post.delete({ where: { id } });
+    await tx.auditLog.create({
       data: {
         actorId,
-        action: "post.soft_delete",
+        action: "post.delete",
         entityType: "Post",
         entityId: id,
+        metadata: {
+          categoryKey: post.category.key,
+          permanent: true,
+        },
       },
-    }),
-  ]);
+    });
+  });
 
   return { ok: true as const, categoryKey: post.category.key };
 }

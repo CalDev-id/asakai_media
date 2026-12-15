@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, FileImage, FileText, Globe2 } from "lucide-react";
+import { ArrowRight, BookOpen, FileImage, Globe2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth-server";
 import { getPrismaClient } from "@/lib/prisma";
 
@@ -9,10 +9,9 @@ export default async function AdminFoundationPage() {
   const { user } = await requireAdmin();
   const prisma = getPrismaClient();
 
-  const [postsCount, publishedCount, draftCount, mediaCount, recentPosts] = await Promise.all([
+  const [postsCount, publishedCount, mediaCount, recentPosts] = await Promise.all([
     prisma.post.count({ where: { deletedAt: null } }),
     prisma.postTranslation.count({ where: { status: "PUBLISHED", post: { deletedAt: null } } }),
-    prisma.postTranslation.count({ where: { status: "DRAFT", post: { deletedAt: null } } }),
     prisma.mediaAsset.count({ where: { deletedAt: null } }),
     prisma.post.findMany({
       where: { deletedAt: null },
@@ -37,7 +36,6 @@ export default async function AdminFoundationPage() {
       <div className="admin-stats-grid">
         <div className="admin-stat-card"><span><BookOpen size={17} /></span><strong>{postsCount}</strong><small>Total artikel</small></div>
         <div className="admin-stat-card"><span><Globe2 size={17} /></span><strong>{publishedCount}</strong><small>Terjemahan terbit</small></div>
-        <div className="admin-stat-card"><span><FileText size={17} /></span><strong>{draftCount}</strong><small>Terjemahan draft</small></div>
         <div className="admin-stat-card"><span><FileImage size={17} /></span><strong>{mediaCount}</strong><small>Media tersimpan</small></div>
       </div>
 

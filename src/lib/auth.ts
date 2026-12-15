@@ -57,6 +57,11 @@ function createAuthInstance() {
       },
     },
     advanced: {
+      ipAddress: {
+        // Vercel overwrites x-real-ip with the visitor IP before its rewrite.
+        // Direct API requests fall back to Cloudflare's origin IP header.
+        ipAddressHeaders: ["x-real-ip", "cf-connecting-ip"],
+      },
       useSecureCookies: secureCookies,
       defaultCookieAttributes: {
         httpOnly: true,
