@@ -19,6 +19,8 @@ const PAGE_SIZE = 50;
 const MAX_TRANSLATIONS = 100_000;
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const configuredLimit = Number(process.env.ASAKAI_SNAPSHOT_MAX_BYTES || 0);
+if (!Number.isSafeInteger(configuredLimit) || configuredLimit < 0) throw new Error("Invalid snapshot size limit");
 const mediaDir = process.env.MEDIA_STORAGE_DIR || "/data/media";
 
 type ImageInfo = { size: number; mime: string; sha256: string };
@@ -45,7 +47,10 @@ async function copyAsset(key: string, size: number, mime: string, staging: strin
     if (!info.isFile() || info.size !== size) throw new Error("Image size mismatch.");
     const bytes = await handle.readFile();
     if (bytes.length !== size) throw new Error("Image changed during export.");
-    await writeFile(path.join(staging, "assets", key), bytes, { mode: 0o600, flag: "wx" });
+    // The NUC publisher can read the original immutable media directly.
+    if (process.env.ASAKAI_SNAPSHOT_REFERENCE_MEDIA !== "1") {
+      await writeFile(path.join(staging, "assets", key), bytes, { mode: 0o600, flag: "wx" });
+    }
     return { size, mime, sha256: hash(bytes) };
   } finally { await handle.close(); }
 }
@@ -65,6 +70,11 @@ async function main() {
     const lastImagePublication = new Map<string, number>();
     let translations = 0;
     let estimatedManifestBytes = 100;
+    let writtenBytes = 0;
+    const reserve = (size: number) => {
+      writtenBytes += size;
+      if (configuredLimit && writtenBytes > configuredLimit) throw new Error("Local snapshot size limit exceeded.");
+    };
     const addSize = (value: unknown) => {
       estimatedManifestBytes += Buffer.byteLength(JSON.stringify(value)) + 2;
       if (estimatedManifestBytes > MAX_MANIFEST_BYTES) throw new Error("Snapshot manifest exceeds size limit.");
@@ -134,6 +144,7 @@ async function main() {
             }
             const body = JSON.stringify({ article, alternates });
             const object = "articles/" + hash(body) + ".json";
+            reserve(Buffer.byteLength(body));
             await writeFile(path.join(staging, object), body, { mode: 0o600, flag: "w" });
             const entry = { ...toPublicArticleSummary(article), object, publishedAt: row.publishedAt.toISOString(),
               updatedAt: row.updatedAt.toISOString(), isNews: row.post.isNews, alternates };
@@ -149,6 +160,7 @@ async function main() {
             });
             if (assets.length !== batch.length) throw new Error("Published image missing from active media library.");
             for (const asset of assets) {
+              reserve(asset.sizeBytes);
               const info = await copyAsset(asset.storageKey, asset.sizeBytes, asset.mimeType, staging);
               addSize({ [asset.storageKey]: info });
               images[asset.storageKey] = info;
@@ -172,6 +184,7 @@ async function main() {
     const manifest = JSON.stringify({ version: 1, index, images: sortedImages });
     const manifestBytes = Buffer.byteLength(manifest);
     if (manifestBytes > MAX_MANIFEST_BYTES) throw new Error("Snapshot manifest exceeds size limit.");
+    reserve(manifestBytes);
     await writeFile(path.join(staging, "manifest.json"), manifest, { mode: 0o600, flag: "wx" });
     // Reserve a new output directory. Never overwrite a prior snapshot.
     await mkdir(output, { mode: 0o700 });
