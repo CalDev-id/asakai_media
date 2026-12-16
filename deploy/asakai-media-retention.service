@@ -1,0 +1,20 @@
+[Unit]
+Description=Asakai Media reference-safe retention
+After=docker.service asakai-media-backup.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/local/sbin/asakai-media-retention --apply
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/asakai-media-storage /run/lock
+TimeoutStartSec=120

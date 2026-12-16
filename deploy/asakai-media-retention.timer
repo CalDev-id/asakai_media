@@ -1,0 +1,11 @@
+[Unit]
+Description=Asakai Media daily image retention at 19:45 WIB
+
+[Timer]
+OnCalendar=*-*-* 12:45:00 UTC
+Persistent=true
+RandomizedDelaySec=2m
+Unit=asakai-media-retention.service
+
+[Install]
+WantedBy=timers.target
