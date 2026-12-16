@@ -8,6 +8,7 @@ import path from "node:path";
 import { getPrismaClient } from "../src/lib/prisma";
 import { mapDbArticle, toPublicArticleSummary } from "../src/lib/public-content";
 import type { Locale } from "../src/lib/site";
+import { snapshotPublicationWindow } from "../src/lib/snapshot-window";
 
 const keyPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp|avif)$/i;
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -43,11 +44,12 @@ async function main() {
   if (!arg || !path.isAbsolute(arg)) throw new Error("Supply a new absolute output directory.");
   const output = path.resolve(arg);
   const prisma = getPrismaClient();
+  const publicationWindow = snapshotPublicationWindow();
   const staging = await mkdtemp(path.join(path.dirname(output), ".asakai-snapshot-"));
   try {
     const { rows, assets } = await prisma.$transaction(async tx => {
       const rows = await tx.postTranslation.findMany({
-        where: { status: "PUBLISHED", isSample: false, publishedAt: { lte: new Date() }, post: { deletedAt: null } },
+        where: { status: "PUBLISHED", isSample: false, publishedAt: publicationWindow, post: { deletedAt: null } },
         select: {
           locale: true, postId: true, title: true, slug: true, excerpt: true,
           seoTitle: true, metaDescription: true, contentJson: true, isSample: true,
@@ -60,9 +62,21 @@ async function main() {
         take: MAX_TRANSLATIONS + 1,
       });
       if (rows.length > MAX_TRANSLATIONS) throw new Error("Snapshot limit exceeded; add pagination before exporting.");
-      const assets = await tx.mediaAsset.findMany({
-        where: { deletedAt: null }, select: { storageKey: true, sizeBytes: true, mimeType: true },
-      });
+      // Avoid scanning the entire historical media library as the backend grows.
+      const referenced = new Set<string>();
+      for (const row of rows) {
+        normalizeContent(row.contentJson, referenced);
+        if (row.post.featuredImage) referenced.add(row.post.featuredImage.storageKey);
+      }
+      const keys = [...referenced];
+      const assets: { storageKey: string; sizeBytes: number; mimeType: string }[] = [];
+      for (let offset = 0; offset < keys.length; offset += 200) {
+        const batch = await tx.mediaAsset.findMany({
+          where: { deletedAt: null, storageKey: { in: keys.slice(offset, offset + 200) } },
+          select: { storageKey: true, sizeBytes: true, mimeType: true },
+        });
+        assets.push(...batch);
+      }
       return { rows, assets };
     }, { isolationLevel: "RepeatableRead", timeout: 30000 });
     const available = new Map(assets.map(a => [a.storageKey, a]));
