@@ -2,7 +2,6 @@ import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 import { getPrismaClient } from "@/lib/prisma";
 import { extractDocumentText, normalizeSlug, sanitizeTiptapDocument } from "@/lib/article-validation";
-import { collectMediaReferences, MEDIA_LOCK_NAMESPACE, MEDIA_LOCK_KEY } from "@/lib/media-references";
 
 const sourceSchema = z.object({
   label: z.string().trim().min(1).max(160),
@@ -66,37 +65,15 @@ export async function saveArticleRecord(actorId: string, input: unknown) {
     const category = await prisma.category.findUnique({ where: { key: data.categoryKey } });
     if (!category) return { ok: false as const, error: "Kategori tidak ditemukan. Muat ulang halaman dan pilih kategori yang tersedia." };
 
-    // Sanitize and gather image/link references before acquiring the DB lock.
-    const prepared = entries.map(entry => {
-      const contentJson = sanitizeTiptapDocument(entry.value.contentJson);
-      if (extractDocumentText(contentJson).length < 40) {
-        throw new Error("Isi artikel minimal 40 karakter agar dapat langsung diterbitkan.");
-      }
-      return { ...entry, contentJson, mediaKeys: collectMediaReferences(contentJson, entry.value.sources) };
-    });
-    const mediaKeys = [...new Set(prepared.flatMap(entry => entry.mediaKeys))];
+    if (data.featuredImageId) {
+      const media = await prisma.mediaAsset.findFirst({
+        where: { id: data.featuredImageId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!media) return { ok: false as const, error: "Gambar utama tidak ditemukan di Media Library. Upload ulang gambar tersebut." };
+    }
 
     const post = await prisma.$transaction(async (tx) => {
-      // A retention run cannot delete media between validation and publication.
-      // Shared locks allow multiple normal publishers at once.
-      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock_shared(${MEDIA_LOCK_NAMESPACE}::int, ${MEDIA_LOCK_KEY}::int)`;
-      if (data.featuredImageId) {
-        const media = await tx.mediaAsset.findFirst({
-          where: { id: data.featuredImageId, deletedAt: null },
-          select: { id: true },
-        });
-        if (!media) throw new Error("Gambar utama tidak ditemukan di Media Library. Upload ulang gambar tersebut.");
-      }
-      if (mediaKeys.length) {
-        const active = await tx.mediaAsset.findMany({
-          where: { storageKey: { in: mediaKeys }, deletedAt: null },
-          select: { storageKey: true },
-        });
-        if (active.length !== mediaKeys.length) {
-          throw new Error("Gambar di dalam artikel tidak ditemukan di Media Library. Unggah ulang gambar tersebut.");
-        }
-      }
-
       let postId = data.id;
 
       if (postId) {
@@ -123,10 +100,15 @@ export async function saveArticleRecord(actorId: string, input: unknown) {
         postId = created.id;
       }
 
-      for (const entry of prepared) {
+      for (const entry of entries) {
         const translation = entry.value;
         const slug = normalizeSlug(translation.slug || translation.title) || ("artikel-" + Date.now());
-        const contentJson = entry.contentJson;
+        const contentJson = sanitizeTiptapDocument(translation.contentJson);
+        const textContent = extractDocumentText(contentJson);
+
+        if (textContent.length < 40) {
+          throw new Error("Isi artikel minimal 40 karakter agar dapat langsung diterbitkan.");
+        }
 
         const existingTranslation = await tx.postTranslation.findUnique({
           where: { postId_locale: { postId, locale: entry.locale } },
@@ -180,7 +162,7 @@ export async function saveArticleRecord(actorId: string, input: unknown) {
       });
 
       return { id: postId };
-    }, { isolationLevel: "ReadCommitted" });
+    });
 
     return { ok: true as const, postId: post.id, categoryKey: data.categoryKey };
   } catch (error) {

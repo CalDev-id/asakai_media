@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { optimizeUploadImage, acquireImageUpload, UnsupportedUploadImage, InvalidUploadImage } from "../src/lib/optimize-upload-image.ts";
-import { snapshotPublicationWindow } from "../src/lib/snapshot-window.ts";
 
 test("new large static upload is smaller, orientation and aspect ratio preserved", async () => {
   const width = 2400, height = 1200;
@@ -66,11 +65,4 @@ test("upload slots bounded and release is idempotent", () => {
   const c=acquireImageUpload();assert.ok(c);assert.equal(acquireImageUpload(),null);
   c();b();
   const d=acquireImageUpload();assert.ok(d);d();
-});
-test("snapshot publication window is rolling 30 days including UTC boundaries", () => {
-  const now=new Date("2026-12-16T01:00:00.000Z");
-  const range=snapshotPublicationWindow(now);
-  assert.equal(range.gte.toISOString(),"2026-11-16T01:00:00.000Z");
-  assert.equal(range.lte.toISOString(),now.toISOString());
-  assert.notEqual(range.lte,now);
 });

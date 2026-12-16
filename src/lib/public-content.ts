@@ -81,7 +81,7 @@ function parseSources(value: unknown): ArticleSource[] {
   });
 }
 
-export function mapDbArticle(row: DbArticleRow, locale: Locale): PublicArticle | null {
+function mapDbArticle(row: DbArticleRow, locale: Locale): PublicArticle | null {
   const category = getCategory(row.post.category.key);
   if (!category) return null;
 
@@ -189,7 +189,7 @@ function mapDbArticleSummary(row: DbArticleSummaryRow, locale: Locale): PublicAr
   };
 }
 
-export function toPublicArticleSummary(article: PublicArticle): PublicArticleSummary {
+function toPublicArticleSummary(article: PublicArticle): PublicArticleSummary {
   return {
     slug: article.slug,
     categoryId: article.categoryId,
