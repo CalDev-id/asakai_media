@@ -71,6 +71,7 @@ try {
     const body=JSON.parse(await readFile(join(first,entry.object),"utf8"));
     assert.equal(body.alternates.id,"https://asakai.id/media/id/article/article-00050/");
     assert.equal(body.alternates.en,"https://asakai.id/media/en/article/article-00050/");
+    assert.deepEqual(entry.alternates,body.alternates);
     assert.ok(!JSON.stringify(body).includes("private@example.invalid"));
   }
   await p.postTranslation.update({where:{id:"translation-id-00050"},data:{title:"Updated title"}});

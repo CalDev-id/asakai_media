@@ -48,6 +48,9 @@ try {
   assert.deepEqual(manifest.index.id.map(x=>x.slug).sort(),["near-boundary","recent"]);
   assert.deepEqual(manifest.index.en.map(x=>x.slug),["recent"]);
   assert.deepEqual(Object.keys(manifest.images).sort(),[shared.storageKey,recentOnly.storageKey].sort());
+  for (const image of [shared,recentOnly]) {
+    assert.equal(manifest.images[image.storageKey].expiresAt,new Date(now+29*day).toISOString());
+  }
   assert.deepEqual((await readdir(join(output,"assets"))).sort(),[shared.storageKey,recentOnly.storageKey].sort());
   assert.equal(await p.postTranslation.count(),before);
   assert.equal(await p.mediaAsset.count(),4);

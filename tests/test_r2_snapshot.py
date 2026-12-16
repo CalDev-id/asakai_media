@@ -84,8 +84,9 @@ class SnapshotTest(unittest.TestCase):
         (path / article).write_bytes(body)
         name = "00000000-0000-0000-0000-000000000001.png"
         (path / "assets" / name).write_bytes(image)
-        manifest = {"version": 1, "index": {"id": [{"object": article}], "en": []},
-                    "images": {name: {"size": len(image), "mime": "image/png", "sha256": r2.sha(image)}}}
+        manifest = {"version": 1, "index": {"id": [{"object": article, "slug": label, "publishedAt": "2026-12-15T00:00:00Z",
+                                     "alternates": {"id": "https://asakai.id/media/id/article/" + label + "/"}}], "en": []},
+                    "images": {name: {"size": len(image), "mime": "image/png", "sha256": r2.sha(image), "expiresAt": "2027-01-14T00:00:00Z"}}}
         (path / "manifest.json").write_bytes(r2.encode(manifest))
         return path
 

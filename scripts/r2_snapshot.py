@@ -16,6 +16,7 @@ import re
 import sys
 import time
 import uuid
+from urllib.parse import unquote, urlsplit
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 ARTICLE = re.compile(r"articles/([0-9a-f]{64})\.json\Z")
@@ -86,6 +87,15 @@ class Blob:
     limit: int = MANIFEST_LIMIT
 
 
+def utc_date(value):
+    if not isinstance(value, str) or not value.endswith("Z"):
+        raise ValueError("Invalid snapshot timestamp")
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError("Invalid snapshot timestamp") from None
+
+
 def references(manifest):
     if not isinstance(manifest, dict) or manifest.get("version") != 1:
         raise ValueError("Unsupported manifest")
@@ -101,6 +111,22 @@ def references(manifest):
             count += 1
             if count > 100_000 or not isinstance(entry, dict):
                 raise ValueError("Invalid article index")
+            utc_date(entry.get("publishedAt"))
+            slug, alternates = entry.get("slug"), entry.get("alternates")
+            if not isinstance(slug, str) or not slug or not all(part and part.isalnum() for part in slug.split("-")):
+                raise ValueError("Invalid article slug")
+            if not isinstance(alternates, dict) or locale not in alternates:
+                raise ValueError("Invalid article alternates")
+            for language, url in alternates.items():
+                if language not in ("id", "en") or not isinstance(url, str):
+                    raise ValueError("Invalid article alternates")
+                parsed = urlsplit(url)
+                prefix = "/media/" + language + "/article/"
+                target = unquote(parsed.path[len(prefix):-1]) if parsed.path.startswith(prefix) and parsed.path.endswith("/") else ""
+                if (parsed.scheme != "https" or parsed.netloc != "asakai.id" or parsed.query or parsed.fragment or
+                        not target or not all(part and part.isalnum() for part in target.split("-")) or
+                        (language == locale and target != slug)):
+                    raise ValueError("Invalid article alternates")
             key = entry.get("object")
             match = ARTICLE.fullmatch(key) if isinstance(key, str) else None
             if not match:
@@ -113,6 +139,7 @@ def references(manifest):
         digest, size, mime = info.get("sha256"), info.get("size"), info.get("mime")
         if not isinstance(digest, str) or not HASH.fullmatch(digest) or type(size) is not int or not 0 < size <= IMAGE_LIMIT:
             raise ValueError("Invalid image digest or size")
+        utc_date(info.get("expiresAt"))
         if mime != MIMES[match[1].lower()]:
             raise ValueError("Invalid image MIME type")
         key = "assets/" + digest

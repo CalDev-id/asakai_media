@@ -10,7 +10,7 @@ import { getPrismaClient } from "../src/lib/prisma";
 import { mapDbArticle, toPublicArticleSummary } from "../src/lib/public-content";
 import { collectMediaReferences, localMediaKey } from "../src/lib/media-references";
 import type { Locale } from "../src/lib/site";
-import { snapshotPublicationWindow } from "../src/lib/snapshot-window";
+import { snapshotPublicationWindow, SNAPSHOT_RETENTION_DAYS } from "../src/lib/snapshot-window";
 
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const slugPattern = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
@@ -23,7 +23,7 @@ const mediaDir = process.env.MEDIA_STORAGE_DIR || "/data/media";
 
 type ImageInfo = { size: number; mime: string; sha256: string };
 type IndexEntry = ReturnType<typeof toPublicArticleSummary> & {
-  object: string; publishedAt: string; updatedAt: string; isNews: boolean;
+  object: string; publishedAt: string; updatedAt: string; isNews: boolean; alternates: Partial<Record<Locale, string>>;
 };
 
 function normalizeContent(value: unknown): unknown {
@@ -62,6 +62,7 @@ async function main() {
     await mkdir(path.join(staging, "assets"));
     const index: Record<Locale, IndexEntry[]> = { id: [], en: [] };
     const images: Record<string, ImageInfo> = Object.create(null);
+    const lastImagePublication = new Map<string, number>();
     let translations = 0;
     let estimatedManifestBytes = 100;
     const addSize = (value: unknown) => {
@@ -112,14 +113,17 @@ async function main() {
                 translations: row.post.category.translations.filter(t => t.locale === locale) } },
             }, locale);
             if (!article) throw new Error("Unknown article category.");
-            for (const key of collectMediaReferences(article.contentJson, article.sources)) {
+            const trackImage = (key: string) => {
+              const published = row.publishedAt!.getTime();
+              lastImagePublication.set(key, Math.max(lastImagePublication.get(key) ?? 0, published));
               if (!images[key]) pageKeys.add(key);
-            }
+            };
+            for (const key of collectMediaReferences(article.contentJson, article.sources)) trackImage(key);
             article.contentJson = normalizeContent(article.contentJson);
             if (article.featuredImageUrl) {
               const key = localMediaKey(article.featuredImageUrl);
               if (!key) throw new Error("Invalid featured image.");
-              if (!images[key]) pageKeys.add(key);
+              trackImage(key);
               article.featuredImageUrl = "/media/assets/" + key;
             }
             const alternates: Partial<Record<Locale, string>> = {};
@@ -132,7 +136,7 @@ async function main() {
             const object = "articles/" + hash(body) + ".json";
             await writeFile(path.join(staging, object), body, { mode: 0o600, flag: "w" });
             const entry = { ...toPublicArticleSummary(article), object, publishedAt: row.publishedAt.toISOString(),
-              updatedAt: row.updatedAt.toISOString(), isNews: row.post.isNews };
+              updatedAt: row.updatedAt.toISOString(), isNews: row.post.isNews, alternates };
             addSize(entry);
             index[locale].push(entry);
           }
@@ -158,7 +162,13 @@ async function main() {
       }
     }, { isolationLevel: "RepeatableRead", timeout: 300_000, maxWait: 5_000 });
 
-    const sortedImages = Object.fromEntries(Object.entries(images).sort(([a], [b]) => a.localeCompare(b, "en")));
+    const sortedImages = Object.fromEntries(Object.entries(images).sort(([a], [b]) => a.localeCompare(b, "en"))
+      .map(([key, info]) => {
+        const published = lastImagePublication.get(key);
+        if (published === undefined) throw new Error("Missing image publication time.");
+        const expiresAt = new Date(published + SNAPSHOT_RETENTION_DAYS * 86_400_000).toISOString();
+        return [key, { ...info, expiresAt }];
+      }));
     const manifest = JSON.stringify({ version: 1, index, images: sortedImages });
     const manifestBytes = Buffer.byteLength(manifest);
     if (manifestBytes > MAX_MANIFEST_BYTES) throw new Error("Snapshot manifest exceeds size limit.");

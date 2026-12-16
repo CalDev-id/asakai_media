@@ -33,3 +33,5 @@ Pruning is separate and never scheduled automatically. The dry run reads the buc
     python3 scripts/r2_snapshot.py prune --execute
 
 R2 usage can incur charges beyond the free Standard allowances. No billing cap is enforced by this script. Check storage and operation usage before scheduling, and configure appropriate monitoring. Do not expose the bucket directly: a controlled reader and frontend fallback are still required. Validate against a disposable R2 bucket before enabling any schedule or cloud deletion. The included unit tests use an in-memory S3 substitute and do not validate real Cloudflare access.
+
+Each image includes an expiry derived from its latest referencing article. The reader also checks publication and image expiry against the rolling 30-day window if synchronization stops. Shared images remain available while any current article references them.
