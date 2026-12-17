@@ -150,6 +150,8 @@ model Post {
   authorId        String
   categoryId      String
   featuredImageId String?
+  externalImageUrl String? @db.Text
+  sourceEventKey String? @unique @db.VarChar(128)
   isFeatured      Boolean  @default(false)
   isNews          Boolean  @default(false)
   createdAt       DateTime @default(now())

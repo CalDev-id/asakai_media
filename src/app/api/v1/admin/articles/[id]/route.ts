@@ -91,7 +91,7 @@ export async function GET(
         featuredImage: post.featuredImage ? {
           url: "/media/assets/" + post.featuredImage.storageKey,
           originalName: post.featuredImage.originalName,
-        } : null,
+        } : post.externalImageUrl ? { url: post.externalImageUrl, originalName: "Gambar dari sumber" } : null,
         translations,
       },
       categories: categoryItems,

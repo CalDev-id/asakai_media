@@ -24,6 +24,7 @@ type DbArticleRow = {
       translations: { name: string }[];
     };
     featuredImage: { storageKey: string; altText: string | null } | null;
+    externalImageUrl: string | null;
   };
 };
 
@@ -104,7 +105,7 @@ function mapDbArticle(row: DbArticleRow, locale: Locale): PublicArticle | null {
     metaDescription: row.metaDescription ?? undefined,
     sections,
     contentJson: row.contentJson,
-    featuredImageUrl: row.post.featuredImage ? "/media/" + row.post.featuredImage.storageKey : undefined,
+    featuredImageUrl: row.post.featuredImage ? "/media/" + row.post.featuredImage.storageKey : row.post.externalImageUrl ?? undefined,
     featuredImageAlt: row.post.featuredImage?.altText ?? undefined,
     isSample: row.isSample,
     sources: parseSources(row.sources),
@@ -144,6 +145,7 @@ type DbArticleSummaryRow = {
       translations: { name: string }[];
     };
     featuredImage: { storageKey: string; altText: string | null } | null;
+    externalImageUrl: string | null;
   };
 };
 
@@ -157,6 +159,7 @@ function summarySelectForLocale(locale: Locale) {
     post: {
       select: {
         isFeatured: true,
+        externalImageUrl: true,
         category: {
           select: {
             key: true,
@@ -183,7 +186,7 @@ function mapDbArticleSummary(row: DbArticleSummaryRow, locale: Locale): PublicAr
     featured: row.post.isFeatured,
     title: row.title,
     excerpt: row.excerpt,
-    featuredImageUrl: row.post.featuredImage ? "/media/" + row.post.featuredImage.storageKey : undefined,
+    featuredImageUrl: row.post.featuredImage ? "/media/" + row.post.featuredImage.storageKey : row.post.externalImageUrl ?? undefined,
     featuredImageAlt: row.post.featuredImage?.altText ?? undefined,
     isSample: row.isSample,
   };
