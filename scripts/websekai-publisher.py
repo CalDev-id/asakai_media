@@ -15,6 +15,8 @@ def connect_ro(path):
 def prepare(row, meta):
     source, name, title, subtitle, caption, category, message = row
     image = meta.get('source_image_url') if isinstance(meta, dict) else None
+    if isinstance(meta, dict) and (meta.get('image_method') == 'fallback_generated' or image == source):
+        raise ValueError('unverified_source_image')
     mapped = CATEGORIES.get(category)
     if not mapped or not image or not re.fullmatch(r'\d{10,25}', str(message or '')):
         raise ValueError('missing_category_image_or_receipt')
