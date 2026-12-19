@@ -366,6 +366,8 @@ export type PublicArticleSummary = Pick<
   | "featuredImageUrl"
   | "featuredImageAlt"
   | "isSample"
+  | "publishedAt"
+  | "updatedAt"
 >;
 
 const sampleSymbols: Record<CategoryId, string> = {

@@ -138,6 +138,8 @@ type DbArticleSummaryRow = {
   excerpt: string;
   contentJson: unknown;
   isSample: boolean;
+  publishedAt: Date | null;
+  updatedAt: Date;
   post: {
     isFeatured: boolean;
     category: {
@@ -156,6 +158,8 @@ function summarySelectForLocale(locale: Locale) {
     excerpt: true,
     contentJson: true,
     isSample: true,
+    publishedAt: true,
+    updatedAt: true,
     post: {
       select: {
         isFeatured: true,
@@ -189,6 +193,8 @@ function mapDbArticleSummary(row: DbArticleSummaryRow, locale: Locale): PublicAr
     featuredImageUrl: row.post.featuredImage ? "/media/" + row.post.featuredImage.storageKey : row.post.externalImageUrl ?? undefined,
     featuredImageAlt: row.post.featuredImage?.altText ?? undefined,
     isSample: row.isSample,
+    publishedAt: row.publishedAt?.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -205,6 +211,8 @@ function toPublicArticleSummary(article: PublicArticle): PublicArticleSummary {
     featuredImageUrl: article.featuredImageUrl,
     featuredImageAlt: article.featuredImageAlt,
     isSample: article.isSample,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
   };
 }
 
